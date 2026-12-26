@@ -1,0 +1,209 @@
+:: FRMSUR04 - surjectivity: every sup-preserving h: O(R) -> O(X) is
+:: f^{-1} for a continuous f: X -> R.  Hence C(X) -> RealFn(OpenLatt X)
+:: is onto.  Surjectivity of C(X) -> RealFn(OpenLatt X), step 4.
+:: Part of the pointfree ring project.
+
+environ
+
+ vocabularies NUMBERS, REAL_1, XBOOLE_0, PRE_TOPC, SETFAM_1, STRUCT_0,
+      TARSKI, SUBSET_1, RCOMP_1, RELAT_1, CONNSP_2, TOPS_1, FUNCT_1,
+      ORDINAL2, METRIC_1, CARD_1, XXREAL_0, ARYTM_3, REALSET1, ZFMISC_1,
+      XXREAL_1, COMPLEX1, ARYTM_1, PCOMPS_1, FINSET_1, BORSUK_1, TOPMETR,
+      MEMBERED, FUNCT_7, LATTICES, BINOP_1, EQREL_1, PBOOLE, FILTER_1,
+      ORDERS_1, RELAT_2, ORDERS_2, REWRITE1, FILTER_0, XBOOLEAN, LATTICE3,
+      FUNCOP_1, CARD_5, PARTFUN1, FUNCT_2, FRMMOOR1, FRMFRM01, FRMCOP01,
+      FRMOPEN1, FRMADD06, FRMMUL04,
+      FRMCFN01;
+ notations TARSKI, XBOOLE_0, ZFMISC_1, SUBSET_1, SETFAM_1, ORDINAL1,
+      NUMBERS, MEMBERED, XCMPLX_0, XREAL_0, REAL_1, NAT_1, DOMAIN_1,
+      RELAT_1, REALSET1, FUNCT_1, PARTFUN1, RELSET_1, XXREAL_0, FUNCT_2,
+      FINSET_1, BINOP_1, STRUCT_0, METRIC_1, PRE_TOPC, TOPS_1, TOPS_2,
+      COMPTS_1, PCOMPS_1, CONNSP_2, RCOMP_1, BORSUK_1, COMPLEX1, TOPMETR,
+      LATTICES, FILTER_0, LATTICE2, FILTER_1, RELAT_2, ORDERS_1, ORDERS_2,
+      LATTICE3, FRMMOOR1, FRMFRM01, FRMCOP01, FRMOPEN1, FRMADD06, FRMMUL04,
+      FRMCFN01;
+ constructors SETFAM_1, REAL_1, COMPLEX1, RCOMP_1, REALSET1, TOPS_1,
+      TOPS_2, COMPTS_1, BORSUK_1, FINSET_1, MEMBERED, XXREAL_2, PCOMPS_1,
+      BINOP_1, BINOP_2, VALUED_0, TOPMETR, TARSKI, XBOOLE_0, ZFMISC_1,
+      SUBSET_1, RELAT_1, FUNCT_1, DOMAIN_1, ORDERS_2, LATTICE2, FILTER_1,
+      RELSET_1, FILTER_0, PARTFUN1, FUNCT_2, STRUCT_0, LATTICES, PRE_TOPC,
+      LATTICE3, FRMMOOR1, FRMFRM01, FRMCOP01, FRMOPEN1, FRMADD06, FRMMUL04,
+      FRMCFN01;
+ registrations XBOOLE_0, SUBSET_1, RELSET_1, XREAL_0, MEMBERED, REALSET1,
+      STRUCT_0, PRE_TOPC, TOPS_1, METRIC_1, METRIC_3, PCOMPS_1, XXREAL_2,
+      BORSUK_1, BINOP_2, VALUED_0, TOPMETR, RELAT_1, FUNCT_1, PARTFUN1,
+      FUNCT_2, LATTICES, ORDERS_2, LATTICE2, RELAT_2, LATTICE3, FRMMOOR1,
+      FRMCOP01, FRMOPEN1;
+ requirements NUMERALS, REAL, BOOLE, SUBSET, ARITHM;
+ definitions PRE_TOPC, TARSKI, TOPS_2, MEMBERED, XBOOLE_0, LATTICES,
+      RELAT_1, RELAT_2, ORDERS_2, STRUCT_0, LATTICE3, FUNCT_1, FUNCT_2,
+      ZFMISC_1, SETFAM_1, PCOMPS_1, FRMMOOR1, FRMFRM01, FRMCOP01,
+      FRMOPEN1, FRMADD06, FRMMUL04;
+ equalities STRUCT_0, BINOP_1, REALSET1, PCOMPS_1, METRIC_1, TOPMETR,
+      LATTICES;
+ expansions PRE_TOPC, TARSKI, TOPS_2, XBOOLE_0, LATTICES, RELAT_2,
+      ORDERS_2, LATTICE3;
+ theorems PRE_TOPC, TARSKI, TOPS_2, ZFMISC_1, XBOOLE_0, XBOOLE_1, FUNCT_1,
+      FUNCT_2, RELAT_1, LATTICES, TOPMETR, SETFAM_1, BINOP_1, XREAL_0,
+      ABSVALUE, XREAL_1, XXREAL_0, XCMPLX_1, COMPLEX1, PCOMPS_1, METRIC_1,
+      FRMMOOR1, FRMFRM01, FRMCOP01, FRMOPEN1, LATTICE3, XXREAL_1,
+      FRMADD06, FRMADD07, FRMADD10, FRMADD11, FRMADD12, FRMADD13,
+      FRMADD14, FRMMUL04, FRMMUL05, FRMMUL08, FRMMUL09, FRMMUL10,
+      FRMMUL11, FRMDST07, FRMADD02, FRMCOP02, FRMSUR01, FRMSUR02,
+      FRMSUR03, FRMCFN01;
+ schemes FUNCT_2, BINOP_1;
+
+begin
+
+theorem Th1:
+  for X being non empty TopSpace,
+      h being Function of the carrier of OpenLatt R^1,
+                          the carrier of OpenLatt X
+  st h is_SupInf_preserving
+  ex f being Function of X, R^1 st f is continuous &
+    for U being Element of OpenLatt R^1 holds h.U = f"U
+proof
+  let X be non empty TopSpace,
+      h be Function of the carrier of OpenLatt R^1,
+                       the carrier of OpenLatt X;
+  assume A1: h is_SupInf_preserving;
+A2: the carrier of R^1 = REAL by TOPMETR:17;
+A3: the carrier of OpenLatt X = the topology of X by FRMOPEN1:def 1;
+A4: the carrier of OpenLatt R^1 = the topology of R^1 by FRMOPEN1:def 1;
+  defpred P[object,object] means
+    ex r being Real st $2 = r &
+      for V being Element of OpenLatt R^1 st r in V holds $1 in h.V;
+A5: for a being object st a in the carrier of X
+      ex u being object st u in the carrier of R^1 & P[a,u]
+  proof
+    let a be object;
+    assume B1: a in the carrier of X;
+    reconsider x = a as Point of X by B1;
+    consider r being Real such that
+B2: for V being Element of OpenLatt R^1 st r in V holds x in h.V
+      by A1,FRMSUR02:1;
+    take r;
+    thus r in the carrier of R^1 by A2,XREAL_0:def 1;
+    thus P[a,r]
+    proof
+      take r;
+      thus r = r;
+      thus for V being Element of OpenLatt R^1 st r in V holds a in h.V
+        by B2;
+    end;
+  end;
+  consider f being Function of the carrier of X, the carrier of R^1 such that
+A6: for a being object st a in the carrier of X holds P[a,f.a]
+    from FUNCT_2:sch 1(A5);
+  reconsider f1 = f as Function of X, R^1;
+A7: for x being Point of X, U being Element of OpenLatt R^1 holds
+      x in h.U iff f1.x in U
+  proof
+    let x be Point of X, U be Element of OpenLatt R^1;
+    x in the carrier of X;
+    then P[x,f.x] by A6;
+    then consider r being Real such that
+B1: f.x = r and
+B2: for V being Element of OpenLatt R^1 st r in V holds x in h.V;
+    x in h.U iff r in U by A1,B2,FRMSUR03:4;
+    hence x in h.U iff f1.x in U by B1;
+  end;
+A8: for U being Element of OpenLatt R^1 holds h.U = f1"U
+  proof
+    let U be Element of OpenLatt R^1;
+A9: dom f1 = the carrier of X by FUNCT_2:def 1;
+    for x being object holds x in h.U iff x in f1"U
+    proof
+      let x be object;
+      hereby
+        assume C1: x in h.U;
+        h.U in the carrier of OpenLatt X;
+        then C3: h.U in the topology of X by A3;
+        then C4: h.U c= the carrier of X;
+        reconsider x1 = x as Point of X by C1,C4;
+        C5: x1 in h.U by C1;
+        C6: f1.x1 in U by A7,C5;
+        C7: x in dom f1 by A9,C1,C4;
+        thus x in f1"U by C6,C7,FUNCT_1:def 7;
+      end;
+      assume C8: x in f1"U;
+      C9: x in dom f1 by C8,FUNCT_1:def 7;
+      reconsider x2 = x as Point of X by C9,A9;
+      C10: f1.x2 in U by C8,FUNCT_1:def 7;
+      thus x in h.U by A7,C10;
+    end;
+    hence h.U = f1"U by TARSKI:2;
+  end;
+A10: for P being Subset of R^1 st P is open holds f1"P is open
+  proof
+    let P be Subset of R^1;
+    assume B1: P is open;
+    B2: P in the topology of R^1 by B1;
+    reconsider P1 = P as Element of OpenLatt R^1 by A4,B2;
+    B3: h.P1 = f1"P1 by A8;
+    h.P1 in the carrier of OpenLatt X;
+    then B4: h.P1 in the topology of X by A3;
+    B5: f1"P in the topology of X by B3,B4;
+    thus f1"P is open by B5;
+  end;
+A11: [#]R^1 <> {};
+A12: f1 is continuous by A10,A11,TOPS_2:43;
+  take f1;
+  thus f1 is continuous by A12;
+  thus for U being Element of OpenLatt R^1 holds h.U = f1"U by A8;
+end;
+
+theorem Th2:
+  for X being non empty TopSpace,
+      g being Function of the carrier of OpenLatt R^1,
+                          the carrier of OpenLatt X
+  st g in RealFn (OpenLatt X)
+  ex f being Function of X, R^1 st f is continuous &
+    for U being Element of OpenLatt R^1 holds g.U = f"U
+proof
+  let X be non empty TopSpace,
+      g be Function of the carrier of OpenLatt R^1,
+                       the carrier of OpenLatt X;
+  assume A1: g in RealFn (OpenLatt X);
+  g is_SupInf_preserving by A1,FRMCFN01:1;
+  hence thesis by Th1;
+end;
+
+theorem Th3:
+  for X being non empty TopSpace,
+      g being Function of the carrier of OpenLatt R^1,
+                          the carrier of OpenLatt X
+  holds g in RealFn (OpenLatt X) iff
+    ex f being Function of X, R^1 st f is continuous &
+      for U being Element of OpenLatt R^1 holds g.U = f"U
+proof
+  let X be non empty TopSpace,
+      g be Function of the carrier of OpenLatt R^1,
+                       the carrier of OpenLatt X;
+  hereby
+    assume A1: g in RealFn (OpenLatt X);
+    thus ex f being Function of X, R^1 st f is continuous &
+      for U being Element of OpenLatt R^1 holds g.U = f"U by A1,Th2;
+  end;
+  given f being Function of X, R^1 such that
+A2: f is continuous and
+A3: for U being Element of OpenLatt R^1 holds g.U = f"U;
+  consider g2 being Function of the carrier of OpenLatt R^1,
+    the carrier of OpenLatt X such that
+A4: g2 in RealFn (OpenLatt X) and
+A5: for U being Element of OpenLatt R^1 holds g2.U = f"U
+    by A2,FRMCFN01:2;
+A6: dom g = the carrier of OpenLatt R^1 by FUNCT_2:def 1;
+A7: dom g2 = the carrier of OpenLatt R^1 by FUNCT_2:def 1;
+A8: for x being object st x in dom g holds g.x = g2.x
+  proof
+    let x be object;
+    assume B1: x in dom g;
+    reconsider U = x as Element of OpenLatt R^1 by B1,A6;
+    B2: g.U = f"U by A3;
+    B3: g2.U = f"U by A5;
+    thus g.x = g2.x by B2,B3;
+  end;
+  g = g2 by A6,A7,A8,FUNCT_1:2;
+  hence g in RealFn (OpenLatt X) by A4;
+end;

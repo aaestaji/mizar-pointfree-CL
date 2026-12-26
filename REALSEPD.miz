@@ -1,0 +1,77 @@
+:: Separation of two distinct real numbers by an open set
+::
+:: Standalone article.  The environ is copied from RCOMP_1 of the
+:: installed MML (Mizar 8.1.15), so that every name in it is known to work.
+::
+:: STATUS: NOT YET RUN THROUGH THE VERIFIER.
+
+environ
+
+ vocabularies NUMBERS, SUBSET_1, SEQ_1, ORDINAL2, NAT_1, XXREAL_1, REAL_1,
+      XXREAL_0, TARSKI, ARYTM_3, ARYTM_1, COMPLEX1, RELAT_1, VALUED_0, SEQ_2,
+      XXREAL_2, FUNCT_1, CARD_1, XBOOLE_0, SEQ_4, RCOMP_1, ASYMPT_1;
+ notations TARSKI, XBOOLE_0, SUBSET_1, ORDINAL1, NUMBERS, XCMPLX_0, XREAL_0,
+      COMPLEX1, REAL_1, NAT_1, RELAT_1, FUNCT_1, FUNCT_2, FUNCOP_1, SEQ_1,
+      SEQ_2, COMSEQ_2, VALUED_0, SEQ_4, XXREAL_0, XXREAL_1, XXREAL_2, RECDEF_1,
+      RCOMP_1;
+ constructors FUNCOP_1, REAL_1, NAT_1, XXREAL_1, COMPLEX1, PARTFUN1, SEQ_2,
+      SEQM_3, SEQ_4, RECDEF_1, XXREAL_2, MEMBERED, RELSET_1, RVSUM_1, BINOP_2,
+      COMSEQ_2, SEQ_1, RCOMP_1;
+ registrations ORDINAL1, RELSET_1, NUMBERS, XREAL_0, NAT_1, MEMBERED, VALUED_0,
+      XXREAL_2, FUNCT_2, SEQ_1, SEQ_2, RCOMP_1;
+ requirements REAL, NUMERALS, SUBSET, BOOLE, ARITHM;
+ definitions TARSKI, SEQ_2;
+ equalities XBOOLE_0, SUBSET_1, XXREAL_1;
+ expansions TARSKI, SEQ_2, XBOOLE_0;
+ theorems TARSKI, SUBSET_1, XREAL_0, XREAL_1, XXREAL_0, XXREAL_1, RCOMP_1;
+
+begin
+
+:: Case r < s : the open interval ].r-1, s.[ contains r and misses s.
+theorem Th1:
+  for r, s being Real st r < s
+  holds ex U being Subset of REAL st U is open & r in U & not s in U
+proof
+  let r, s be Real;
+  assume A1: r < s;
+A2: r - 1 < r by XREAL_1:44;
+  take ].r-1, s.[;
+  thus ].r-1, s.[ is open;
+  thus r in ].r-1, s.[ by A1, A2, XXREAL_1:4;
+  assume s in ].r-1, s.[;
+  then A3: s < s by XXREAL_1:4;
+  thus contradiction by A3;
+end;
+
+:: Case s < r : the open interval ].s, r+1.[ contains r and misses s.
+theorem Th2:
+  for r, s being Real st s < r
+  holds ex U being Subset of REAL st U is open & r in U & not s in U
+proof
+  let r, s be Real;
+  assume A1: s < r;
+A2: r < r + 1 by XREAL_1:29;
+  take ].s, r+1.[;
+  thus ].s, r+1.[ is open;
+  thus r in ].s, r+1.[ by A1, A2, XXREAL_1:4;
+  assume s in ].s, r+1.[;
+  then A3: s < s by XXREAL_1:4;
+  thus contradiction by A3;
+end;
+
+:: RealFrame-Separation: two distinct reals are separated by an open set.
+theorem Th3:
+  for r, s being Real st r <> s
+  holds ex U being Subset of REAL st U is open & r in U & not s in U
+proof
+  let r, s be Real;
+  assume A1: r <> s;
+A2: r < s or s < r by A1, XXREAL_0:1;
+  per cases by A2;
+  suppose r < s;
+    hence thesis by Th1;
+  end;
+  suppose s < r;
+    hence thesis by Th2;
+  end;
+end;

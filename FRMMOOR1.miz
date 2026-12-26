@@ -1,0 +1,471 @@
+:: FRMMOOR1 - The lattice of a Moore family (closure system).
+:: Part of the pointfree ring project.
+::
+:: Needs the vocabulary file dict\FRMMOOR1.voc
+:: (symbols: MooreFamily, MooreLatt).
+
+environ
+
+ vocabularies NUMBERS, REAL_1, XBOOLE_0, PRE_TOPC, SETFAM_1, STRUCT_0,
+      TARSKI, SUBSET_1, RCOMP_1, RELAT_1, CONNSP_2, TOPS_1, FUNCT_1,
+      ORDINAL2, METRIC_1, CARD_1, XXREAL_0, ARYTM_3, REALSET1, ZFMISC_1,
+      XXREAL_1, COMPLEX1, ARYTM_1, PCOMPS_1, FINSET_1, BORSUK_1, TOPMETR,
+      MEMBERED, FUNCT_7, LATTICES, BINOP_1, EQREL_1, PBOOLE, FILTER_1,
+      ORDERS_1, RELAT_2, ORDERS_2, REWRITE1, FILTER_0, XBOOLEAN, LATTICE3,
+      FUNCOP_1, CARD_5, PARTFUN1, FUNCT_2, FRMMOOR1;
+ notations TARSKI, XBOOLE_0, ZFMISC_1, SUBSET_1, SETFAM_1, ORDINAL1,
+      NUMBERS, MEMBERED, XCMPLX_0, XREAL_0, REAL_1, NAT_1, DOMAIN_1,
+      RELAT_1, REALSET1, FUNCT_1, PARTFUN1, RELSET_1, XXREAL_0, FUNCT_2,
+      FINSET_1, BINOP_1, STRUCT_0, METRIC_1, PRE_TOPC, TOPS_1, TOPS_2,
+      COMPTS_1, PCOMPS_1, CONNSP_2, RCOMP_1, BORSUK_1, COMPLEX1, TOPMETR,
+      LATTICES, FILTER_0, LATTICE2, FILTER_1, RELAT_2, ORDERS_1, ORDERS_2,
+      LATTICE3;
+ constructors SETFAM_1, REAL_1, COMPLEX1, RCOMP_1, REALSET1, TOPS_1,
+      TOPS_2, COMPTS_1, BORSUK_1, FINSET_1, MEMBERED, XXREAL_2, PCOMPS_1,
+      BINOP_1, BINOP_2, VALUED_0, TOPMETR, TARSKI, XBOOLE_0, ZFMISC_1,
+      SUBSET_1, RELAT_1, FUNCT_1, DOMAIN_1, ORDERS_2, LATTICE2, FILTER_1,
+      RELSET_1, FILTER_0, PARTFUN1, FUNCT_2, STRUCT_0, LATTICES, PRE_TOPC,
+      LATTICE3;
+ registrations XBOOLE_0, SUBSET_1, RELSET_1, XREAL_0, MEMBERED, REALSET1,
+      STRUCT_0, PRE_TOPC, TOPS_1, METRIC_1, METRIC_3, PCOMPS_1, XXREAL_2,
+      BORSUK_1, BINOP_2, VALUED_0, TOPMETR, RELAT_1, FUNCT_1, PARTFUN1,
+      FUNCT_2, LATTICES, ORDERS_2, LATTICE2, RELAT_2, LATTICE3;
+ requirements NUMERALS, REAL, BOOLE, SUBSET, ARITHM;
+ definitions PRE_TOPC, TARSKI, TOPS_2, MEMBERED, XBOOLE_0, LATTICES,
+      RELAT_1, RELAT_2, ORDERS_2, STRUCT_0, LATTICE3, FUNCT_1, FUNCT_2,
+      ZFMISC_1, SETFAM_1;
+ equalities STRUCT_0, BINOP_1, REALSET1, PCOMPS_1, METRIC_1, TOPMETR,
+      LATTICES;
+ expansions PRE_TOPC, TARSKI, TOPS_2, XBOOLE_0, LATTICES, RELAT_2,
+      ORDERS_2, LATTICE3;
+ theorems PRE_TOPC, TARSKI, TOPS_2, ZFMISC_1, XBOOLE_0, XBOOLE_1, FUNCT_1,
+      FUNCT_2, RELAT_1, LATTICES, TOPMETR, SETFAM_1, BINOP_1;
+ schemes FUNCT_2, BINOP_1;
+
+begin
+
+:: A Moore family of Z: a family of subsets of Z containing Z and closed
+:: under intersections of non-empty subfamilies.
+
+definition
+  let Z be set;
+  mode MooreFamily of Z -> non empty set means
+  :Def1:
+  Z in it &
+  (for W being set st W in it holds W c= Z) &
+  for X being set st X c= it & X <> {} holds meet X in it;
+  existence
+  proof
+    take {Z};
+    thus Z in {Z} by TARSKI:def 1;
+    thus for W being set st W in {Z} holds W c= Z
+    proof
+      let W be set;
+      assume W in {Z};
+      hence W c= Z by TARSKI:def 1;
+    end;
+    let X be set;
+    assume that
+A1: X c= {Z} and
+A2: X <> {};
+    X = {Z} by A1,A2,ZFMISC_1:33;
+    then meet X = Z by SETFAM_1:10;
+    hence meet X in {Z} by TARSKI:def 1;
+  end;
+end;
+
+:: The closure of S in a Moore family: the least member containing S.
+
+theorem Th1:
+  for Z being set, F being MooreFamily of Z, S being set st S c= Z
+  holds
+    meet { W where W is Subset of Z : W in F & S c= W } in F &
+    S c= meet { W where W is Subset of Z : W in F & S c= W } &
+    for V being Subset of Z st V in F & S c= V holds
+      meet { W where W is Subset of Z : W in F & S c= W } c= V
+proof
+  let Z be set, F be MooreFamily of Z, S be set;
+  assume A1: S c= Z;
+  set X = { W where W is Subset of Z : W in F & S c= W };
+A2: Z in F by Def1;
+A3: for Y being set st Y c= F & Y <> {} holds meet Y in F by Def1;
+A4: Z c= Z
+  proof
+    let z be object;
+    assume z in Z;
+    hence z in Z;
+  end;
+  Z in bool Z by A4,ZFMISC_1:def 1;
+  then reconsider Z1 = Z as Subset of Z;
+A5: Z1 in X by A1,A2;
+A6: X <> {} by A5;
+A7: X c= F
+  proof
+    let q be object;
+    assume q in X;
+    then consider W being Subset of Z such that
+A8: q = W and
+A9: W in F & S c= W;
+    thus q in F by A8,A9;
+  end;
+  thus meet X in F by A3,A6,A7;
+  thus S c= meet X
+  proof
+    let s be object;
+    assume A10: s in S;
+    for Y being set st Y in X holds s in Y
+    proof
+      let Y be set;
+      assume Y in X;
+      then consider W being Subset of Z such that
+A11:  Y = W and
+A12:  W in F & S c= W;
+      thus s in Y by A10,A11,A12;
+    end;
+    hence s in meet X by A6,SETFAM_1:def 1;
+  end;
+  let V be Subset of Z;
+  assume that
+A13: V in F and
+A14: S c= V;
+A15: V in X by A13,A14;
+  let z be object;
+  assume z in meet X;
+  hence z in V by A6,A15,SETFAM_1:def 1;
+end;
+
+definition
+  let Z be set, F be MooreFamily of Z;
+  func MooreLatt(Z,F) -> strict LattStr means
+  :Def2:
+  the carrier of it = F &
+  for A, B being Element of F holds
+    (the L_join of it).(A,B) =
+      meet { W where W is Subset of Z : W in F & A \/ B c= W } &
+    (the L_meet of it).(A,B) = A /\ B;
+  existence
+  proof
+A1: for W being set st W in F holds W c= Z by Def1;
+    defpred X[Element of F, Element of F, set] means
+      $3 = meet { W where W is Subset of Z : W in F & $1 \/ $2 c= W };
+A2: for x, y being Element of F
+      ex u being Element of F st X[x,y,u]
+    proof
+      let x, y be Element of F;
+A2a:  x in F & y in F;
+      then x c= Z & y c= Z by A1;
+      then x \/ y c= Z by XBOOLE_1:8;
+      then meet { W where W is Subset of Z : W in F & x \/ y c= W } in F
+        by Th1;
+      then reconsider u =
+        meet { W where W is Subset of Z : W in F & x \/ y c= W }
+        as Element of F;
+      take u;
+      thus thesis;
+    end;
+    consider j being BinOp of F such that
+A3: for x, y being Element of F holds X[x,y,j.(x,y)]
+      from BINOP_1:sch 3(A2);
+    defpred Y[Element of F, Element of F, set] means $3 = $1 /\ $2;
+A4: for x, y being Element of F
+      ex u being Element of F st Y[x,y,u]
+    proof
+      let x, y be Element of F;
+A5:   {x,y} c= F
+      proof
+        let q be object;
+        assume q in {x,y};
+        then q = x or q = y by TARSKI:def 2;
+        hence q in F;
+      end;
+      meet {x,y} in F by A5,Def1;
+      then x /\ y in F by SETFAM_1:11;
+      then reconsider u = x /\ y as Element of F;
+      take u;
+      thus thesis;
+    end;
+    consider m being BinOp of F such that
+A6: for x, y being Element of F holds Y[x,y,m.(x,y)]
+      from BINOP_1:sch 3(A4);
+    take LattStr(#F, j, m#);
+    thus thesis by A3,A6;
+  end;
+  uniqueness
+  proof
+    let L1, L2 be strict LattStr such that
+A7: the carrier of L1 = F and
+A8: for A, B being Element of F holds
+      (the L_join of L1).(A,B) =
+        meet { W where W is Subset of Z : W in F & A \/ B c= W } &
+      (the L_meet of L1).(A,B) = A /\ B and
+A9: the carrier of L2 = F and
+A10: for A, B being Element of F holds
+      (the L_join of L2).(A,B) =
+        meet { W where W is Subset of Z : W in F & A \/ B c= W } &
+      (the L_meet of L2).(A,B) = A /\ B;
+    reconsider j1 = the L_join of L1, j2 = the L_join of L2,
+      m1 = the L_meet of L1, m2 = the L_meet of L2 as BinOp of F
+      by A7,A9;
+    now
+      let x, y be Element of F;
+      thus j1.(x,y) =
+          meet { W where W is Subset of Z : W in F & x \/ y c= W } by A8
+        .= j2.(x,y) by A10;
+    end;
+    then
+A11: j1 = j2 by BINOP_1:2;
+    now
+      let x, y be Element of F;
+      thus m1.(x,y) = x /\ y by A8
+        .= m2.(x,y) by A10;
+    end;
+    hence thesis by A7,A9,A11,BINOP_1:2;
+  end;
+end;
+
+registration
+  let Z be set, F be MooreFamily of Z;
+  cluster MooreLatt(Z,F) -> non empty;
+  coherence
+  proof
+    the carrier of MooreLatt(Z,F) = F by Def2;
+    hence the carrier of MooreLatt(Z,F) is non empty;
+  end;
+end;
+
+theorem Th2:
+  for Z being set, F being MooreFamily of Z,
+      A, B being Element of MooreLatt(Z,F) holds
+    A "\/" B =
+      meet { W where W is Subset of Z : W in F & A \/ B c= W } &
+    A "/\" B = A /\ B
+proof
+  let Z be set, F be MooreFamily of Z;
+  let A, B be Element of MooreLatt(Z,F);
+A1: the carrier of MooreLatt(Z,F) = F by Def2;
+  reconsider A9 = A, B9 = B as Element of F by A1;
+A2: A "\/" B = (the L_join of MooreLatt(Z,F)).(A9,B9);
+A3: (the L_join of MooreLatt(Z,F)).(A9,B9) =
+      meet { W where W is Subset of Z : W in F & A9 \/ B9 c= W } by Def2;
+A4: A "/\" B = (the L_meet of MooreLatt(Z,F)).(A9,B9);
+A5: (the L_meet of MooreLatt(Z,F)).(A9,B9) = A9 /\ B9 by Def2;
+  thus A "\/" B =
+      meet { W where W is Subset of Z : W in F & A \/ B c= W }
+    by A2,A3;
+  thus A "/\" B = A /\ B by A4,A5;
+end;
+
+:: Join is the least upper bound with respect to inclusion.
+
+theorem Th3:
+  for Z being set, F being MooreFamily of Z,
+      A, B being Element of MooreLatt(Z,F) holds
+    A c= A "\/" B & B c= A "\/" B &
+    for W being Element of MooreLatt(Z,F) st A c= W & B c= W holds
+      A "\/" B c= W
+proof
+  let Z be set, F be MooreFamily of Z;
+  let A, B be Element of MooreLatt(Z,F);
+A1: the carrier of MooreLatt(Z,F) = F by Def2;
+A2: for W being set st W in F holds W c= Z by Def1;
+  A in the carrier of MooreLatt(Z,F);
+  then A3: A in F by A1;
+  B in the carrier of MooreLatt(Z,F);
+  then A4: B in F by A1;
+  A c= Z & B c= Z by A2,A3,A4;
+  then A5: A \/ B c= Z by XBOOLE_1:8;
+A6: A "\/" B =
+      meet { W where W is Subset of Z : W in F & A \/ B c= W } by Th2;
+A7: A "\/" B in F & A \/ B c= A "\/" B &
+    for V being Subset of Z st V in F & A \/ B c= V holds
+      A "\/" B c= V by A5,A6,Th1;
+  thus A c= A "\/" B
+  proof
+    let z be object;
+    assume z in A;
+    then z in A \/ B by XBOOLE_0:def 3;
+    hence z in A "\/" B by A7;
+  end;
+  thus B c= A "\/" B
+  proof
+    let z be object;
+    assume z in B;
+    then z in A \/ B by XBOOLE_0:def 3;
+    hence z in A "\/" B by A7;
+  end;
+  let W be Element of MooreLatt(Z,F);
+  assume that
+A8: A c= W and
+A9: B c= W;
+  W in the carrier of MooreLatt(Z,F);
+  then A10: W in F by A1;
+  W c= Z by A2,A10;
+  then W in bool Z by ZFMISC_1:def 1;
+  then reconsider W1 = W as Subset of Z;
+  A \/ B c= W1 by A8,A9,XBOOLE_1:8;
+  hence A "\/" B c= W by A7,A10;
+end;
+
+registration
+  let Z be set, F be MooreFamily of Z;
+  cluster MooreLatt(Z,F) -> Lattice-like;
+  coherence
+  proof
+    set L = MooreLatt(Z,F);
+C1: for x, y being Element of L holds x "\/" y = y "\/" x
+    proof
+      let x, y be Element of L;
+A1:   x c= y "\/" x & y c= y "\/" x by Th3;
+A2:   y c= x "\/" y & x c= x "\/" y by Th3;
+      x "\/" y c= y "\/" x by A1,Th3;
+      hence thesis by A2,Th3,XBOOLE_0:def 10;
+    end;
+C2: for x, y, z being Element of L holds
+      x "\/" (y "\/" z) = (x "\/" y) "\/" z
+    proof
+      let x, y, z be Element of L;
+A3:   x c= x "\/" y & y c= x "\/" y by Th3;
+A4:   x "\/" y c= (x "\/" y) "\/" z & z c= (x "\/" y) "\/" z by Th3;
+A5:   x c= (x "\/" y) "\/" z by A3,A4,XBOOLE_1:1;
+A6:   y c= (x "\/" y) "\/" z by A3,A4,XBOOLE_1:1;
+A7:   y "\/" z c= (x "\/" y) "\/" z by A4,A6,Th3;
+A8:   y c= y "\/" z & z c= y "\/" z by Th3;
+A9:   x c= x "\/" (y "\/" z) & y "\/" z c= x "\/" (y "\/" z) by Th3;
+A10:  y c= x "\/" (y "\/" z) by A8,A9,XBOOLE_1:1;
+A11:  z c= x "\/" (y "\/" z) by A8,A9,XBOOLE_1:1;
+A12:  x "\/" y c= x "\/" (y "\/" z) by A9,A10,Th3;
+A13:  x "\/" (y "\/" z) c= (x "\/" y) "\/" z by A5,A7,Th3;
+      (x "\/" y) "\/" z c= x "\/" (y "\/" z) by A11,A12,Th3;
+      hence thesis by A13,XBOOLE_0:def 10;
+    end;
+C3: for x, y being Element of L holds x "/\" y = y "/\" x
+    proof
+      let x, y be Element of L;
+      thus x "/\" y = x /\ y by Th2
+        .= y /\ x
+        .= y "/\" x by Th2;
+    end;
+C4: for x, y, z being Element of L holds
+      x "/\" (y "/\" z) = (x "/\" y) "/\" z
+    proof
+      let x, y, z be Element of L;
+      thus x "/\" (y "/\" z) = x /\ (y "/\" z) by Th2
+        .= x /\ (y /\ z) by Th2
+        .= (x /\ y) /\ z by XBOOLE_1:16
+        .= (x "/\" y) /\ z by Th2
+        .= (x "/\" y) "/\" z by Th2;
+    end;
+C5: for x, y being Element of L holds (x "/\" y) "\/" y = y
+    proof
+      let x, y be Element of L;
+A14:  x "/\" y = x /\ y by Th2;
+A15:  x /\ y c= y by XBOOLE_1:17;
+A16:  y c= (x "/\" y) "\/" y by Th3;
+      (x "/\" y) "\/" y c= y by A14,A15,Th3;
+      hence thesis by A16,XBOOLE_0:def 10;
+    end;
+C6: for x, y being Element of L holds x "/\" (x "\/" y) = x
+    proof
+      let x, y be Element of L;
+A17:  x c= x "\/" y by Th3;
+      thus x "/\" (x "\/" y) = x /\ (x "\/" y) by Th2
+        .= x by A17,XBOOLE_1:28;
+    end;
+    L is join-commutative join-associative meet-absorbing
+      meet-commutative meet-associative join-absorbing
+      by C1,C2,C3,C4,C5,C6;
+    hence thesis;
+  end;
+end;
+
+:: Order in MooreLatt is inclusion.
+
+theorem Th4:
+  for Z being set, F being MooreFamily of Z,
+      x, y being Element of MooreLatt(Z,F) holds
+    x [= y iff x c= y
+proof
+  let Z be set, F be MooreFamily of Z;
+  let x, y be Element of MooreLatt(Z,F);
+  thus x [= y implies x c= y
+  proof
+    assume x [= y;
+    then x "\/" y = y;
+    hence thesis by Th3;
+  end;
+  assume A1: x c= y;
+A2: y c= y
+  proof
+    let z be object;
+    assume z in y;
+    hence z in y;
+  end;
+  then x "\/" y c= y by A1,Th3;
+  then x "\/" y = y by Th3,XBOOLE_0:def 10;
+  hence thesis;
+end;
+
+:: Every Moore lattice is complete: the supremum of a set X is the closure
+:: of the union of its members that belong to the family.
+
+registration
+  let Z be set, F be MooreFamily of Z;
+  cluster MooreLatt(Z,F) -> complete;
+  coherence
+  proof
+    set L = MooreLatt(Z,F);
+A1: the carrier of L = F by Def2;
+A2: for W being set st W in F holds W c= Z by Def1;
+    let X be set;
+A3: union (X /\ F) c= Z
+    proof
+      let z be object;
+      assume z in union (X /\ F);
+      then consider W being set such that
+A4:   z in W and
+A5:   W in X /\ F by TARSKI:def 4;
+      W in F by A5,XBOOLE_0:def 4;
+      then W c= Z by A2;
+      hence z in Z by A4;
+    end;
+    set S = union (X /\ F);
+    set P = meet { V where V is Subset of Z : V in F & S c= V };
+A6: P in F & S c= P &
+    for V being Subset of Z st V in F & S c= V holds P c= V by A3,Th1;
+    reconsider p = P as Element of L by A1,A6;
+    take p;
+    thus X is_less_than p
+    proof
+      let q be Element of L;
+      assume A7: q in X;
+      q in the carrier of L;
+      then q in F by A1;
+      then q in X /\ F by A7,XBOOLE_0:def 4;
+      then q c= S by ZFMISC_1:74;
+      then q c= p by A6,XBOOLE_1:1;
+      hence q [= p by Th4;
+    end;
+    let r be Element of L;
+    assume A8: X is_less_than r;
+    r in the carrier of L;
+    then A9: r in F by A1;
+    r c= Z by A2,A9;
+    then r in bool Z by ZFMISC_1:def 1;
+    then reconsider r1 = r as Subset of Z;
+A10: S c= r
+    proof
+      let z be object;
+      assume z in S;
+      then consider W being set such that
+A11:  z in W and
+A12:  W in X /\ F by TARSKI:def 4;
+A13:  W in X & W in F by A12,XBOOLE_0:def 4;
+      reconsider W1 = W as Element of L by A1,A13;
+      W1 [= r by A8,A13;
+      then W1 c= r by Th4;
+      hence z in r by A11;
+    end;
+    p c= r1 by A6,A9,A10;
+    hence p [= r by Th4;
+  end;
+end;

@@ -1,0 +1,266 @@
+:: FRMINV02 - Inverse image maps between open-set frames.
+:: Part of the pointfree ring project.
+::
+:: Imports the local articles FRMOPEN1 and FRMFRM01 (exporter/transfer).
+
+environ
+
+ vocabularies NUMBERS, REAL_1, XBOOLE_0, PRE_TOPC, SETFAM_1, STRUCT_0,
+      TARSKI, SUBSET_1, RCOMP_1, RELAT_1, CONNSP_2, TOPS_1, FUNCT_1,
+      ORDINAL2, METRIC_1, CARD_1, XXREAL_0, ARYTM_3, REALSET1, ZFMISC_1,
+      XXREAL_1, COMPLEX1, ARYTM_1, PCOMPS_1, FINSET_1, BORSUK_1, TOPMETR,
+      MEMBERED, FUNCT_7, LATTICES, BINOP_1, EQREL_1, PBOOLE, FILTER_1,
+      ORDERS_1, RELAT_2, ORDERS_2, REWRITE1, FILTER_0, XBOOLEAN, LATTICE3,
+      FUNCOP_1, CARD_5, PARTFUN1, FUNCT_2, FRMOPEN1, FRMFRM01;
+ notations TARSKI, XBOOLE_0, ZFMISC_1, SUBSET_1, SETFAM_1, ORDINAL1,
+      NUMBERS, MEMBERED, XCMPLX_0, XREAL_0, REAL_1, NAT_1, DOMAIN_1,
+      RELAT_1, REALSET1, FUNCT_1, PARTFUN1, RELSET_1, XXREAL_0, FUNCT_2,
+      FINSET_1, BINOP_1, STRUCT_0, METRIC_1, PRE_TOPC, TOPS_1, TOPS_2,
+      COMPTS_1, PCOMPS_1, CONNSP_2, RCOMP_1, BORSUK_1, COMPLEX1, LATTICES,
+      FILTER_0, LATTICE2, FILTER_1, RELAT_2, ORDERS_1, ORDERS_2, LATTICE3,
+      FRMOPEN1, FRMFRM01;
+ constructors SETFAM_1, REAL_1, COMPLEX1, RCOMP_1, REALSET1, TOPS_1,
+      TOPS_2, COMPTS_1, BORSUK_1, FINSET_1, MEMBERED, XXREAL_2, PCOMPS_1,
+      BINOP_1, BINOP_2, VALUED_0, TARSKI, XBOOLE_0, ZFMISC_1, SUBSET_1,
+      RELAT_1, FUNCT_1, DOMAIN_1, ORDERS_2, LATTICE2, FILTER_1, RELSET_1,
+      FILTER_0, PARTFUN1, FUNCT_2, STRUCT_0, LATTICES, PRE_TOPC, LATTICE3,
+      FRMOPEN1, FRMFRM01;
+ registrations XBOOLE_0, SUBSET_1, RELSET_1, XREAL_0, MEMBERED, REALSET1,
+      STRUCT_0, PRE_TOPC, TOPS_1, METRIC_1, METRIC_3, PCOMPS_1, XXREAL_2,
+      BORSUK_1, BINOP_2, VALUED_0, RELAT_1, FUNCT_1, PARTFUN1, FUNCT_2,
+      LATTICES, ORDERS_2, LATTICE2, RELAT_2, LATTICE3, FRMOPEN1;
+ requirements NUMERALS, REAL, BOOLE, SUBSET, ARITHM;
+ definitions PRE_TOPC, TARSKI, TOPS_2, MEMBERED, XBOOLE_0, LATTICES,
+      RELAT_1, RELAT_2, ORDERS_2, STRUCT_0, LATTICE3, FUNCT_1, FUNCT_2,
+      ZFMISC_1, FRMOPEN1, FRMFRM01;
+ equalities STRUCT_0, BINOP_1, REALSET1, PCOMPS_1, METRIC_1, LATTICES;
+ expansions PRE_TOPC, TARSKI, TOPS_2, XBOOLE_0, LATTICES, RELAT_2,
+      ORDERS_2, LATTICE3;
+ theorems PRE_TOPC, TARSKI, TOPS_2, ZFMISC_1, XBOOLE_0, XBOOLE_1, FUNCT_1,
+      FUNCT_2, RELAT_1, LATTICES, FRMOPEN1, FRMFRM01;
+ schemes FUNCT_2;
+
+begin
+
+:: A continuous map f : S -> T induces g : OpenLatt T -> OpenLatt S,
+:: g.U = f"U.
+
+theorem Th1:
+  for S, T being non empty TopSpace, f being Function of S,T
+  st f is continuous
+  holds ex g being Function of the carrier of OpenLatt T,
+                               the carrier of OpenLatt S st
+    for U being Element of OpenLatt T holds g.U = f"U
+proof
+  let S, T be non empty TopSpace, f be Function of S,T;
+  assume A1: f is continuous;
+A2: the carrier of OpenLatt T = the topology of T by FRMOPEN1:def 1;
+A3: the carrier of OpenLatt S = the topology of S by FRMOPEN1:def 1;
+  defpred P[object,object] means
+    ex V being Subset of T st V = $1 & $2 = f" V;
+A4: for a being object st a in the carrier of OpenLatt T
+      ex u being object st u in the carrier of OpenLatt S & P[a,u]
+  proof
+    let a be object;
+    assume a in the carrier of OpenLatt T;
+    then A5: a in the topology of T by A2;
+    reconsider U = a as Subset of T by A5;
+A6: U is open by A5;
+A7: [#]T <> {};
+    f"U is open by A1,A6,A7,TOPS_2:43;
+    then A8: f"U in the topology of S;
+    take f"U;
+    thus f"U in the carrier of OpenLatt S by A3,A8;
+    thus P[a,f"U]
+    proof
+      take U;
+      thus U = a & f"U = f"U;
+    end;
+  end;
+  consider g being Function of the carrier of OpenLatt T,
+    the carrier of OpenLatt S such that
+A9: for a being object st a in the carrier of OpenLatt T holds P[a,g.a]
+    from FUNCT_2:sch 1(A4);
+  take g;
+  let U be Element of OpenLatt T;
+  U in the carrier of OpenLatt T;
+  then P[U,g.U] by A9;
+  then consider V being Subset of T such that
+A10: V = U & g.U = f" V;
+  thus g.U = f"U by A10;
+end;
+
+:: Any map g with g.U = f"U preserves arbitrary joins, binary meets
+:: and the top element.
+
+theorem Th2:
+  for S, T being non empty TopSpace, f being Function of S,T,
+      g being Function of the carrier of OpenLatt T,
+                          the carrier of OpenLatt S
+  st for U being Element of OpenLatt T holds g.U = f"U
+  holds g is_SupInf_preserving
+proof
+  let S, T be non empty TopSpace, f be Function of S,T,
+      g be Function of the carrier of OpenLatt T,
+                         the carrier of OpenLatt S;
+  assume A2: for U being Element of OpenLatt T holds g.U = f"U;
+A3: the carrier of OpenLatt T = the topology of T by FRMOPEN1:def 1;
+A4: the carrier of OpenLatt S = the topology of S by FRMOPEN1:def 1;
+A5: dom f = the carrier of S by FUNCT_2:def 1;
+A6: dom g = the carrier of OpenLatt T by FUNCT_2:def 1;
+H1: for x being Element of OpenLatt T holds x c= the carrier of T
+  proof
+    let x be Element of OpenLatt T;
+    x in the carrier of OpenLatt T;
+    then A7: x in the topology of T by A3;
+    reconsider x1 = x as Subset of T by A7;
+    x1 in bool the carrier of T;
+    hence thesis by ZFMISC_1:def 1;
+  end;
+H2: for x being Element of OpenLatt S holds x c= the carrier of S
+  proof
+    let x be Element of OpenLatt S;
+    x in the carrier of OpenLatt S;
+    then A7: x in the topology of S by A4;
+    reconsider x1 = x as Subset of S by A7;
+    x1 in bool the carrier of S;
+    hence thesis by ZFMISC_1:def 1;
+  end;
+H3: for Y being set st Y c= the topology of T holds
+      union Y in the topology of T
+  proof
+    let Y be set;
+    assume A60: Y c= the topology of T;
+    reconsider Y1 = Y as Subset-Family of T by A60,XBOOLE_1:1;
+A61: Y1 c= the topology of T by A60;
+    union Y1 in the topology of T by A61,PRE_TOPC:def 1;
+    hence union Y in the topology of T;
+  end;
+A8: f"(the carrier of T) = the carrier of S
+  proof
+    for x being object holds
+      x in f"(the carrier of T) iff x in the carrier of S
+    proof
+      let x be object;
+      hereby
+        assume x in f"(the carrier of T);
+        then x in dom f by FUNCT_1:def 7;
+        hence x in the carrier of S by A5;
+      end;
+      assume A9: x in the carrier of S;
+      reconsider x1 = x as Element of S by A9;
+A10:  x in dom f by A5,A9;
+      f.x1 in the carrier of T;
+      hence x in f"(the carrier of T) by A10,FUNCT_1:def 7;
+    end;
+    hence thesis by TARSKI:2;
+  end;
+B1: for X being Subset of OpenLatt T, a being Element of OpenLatt T st
+      X is_less_than a &
+      (for r being Element of OpenLatt T st X is_less_than r holds a [= r)
+    holds
+      (g.:X) is_less_than (g.a) &
+      (for s being Element of OpenLatt S st (g.:X) is_less_than s holds
+         (g.a) [= s)
+  proof
+    let X be Subset of OpenLatt T, a be Element of OpenLatt T;
+    assume that
+A15: X is_less_than a and
+A16: for r being Element of OpenLatt T st X is_less_than r holds a [= r;
+    thus (g.:X) is_less_than (g.a)
+    proof
+      let q be Element of OpenLatt S;
+      assume q in g.:X;
+      then consider x being object such that
+A17:  x in dom g & x in X & q = g.x by FUNCT_1:def 6;
+      reconsider x as Element of OpenLatt T by A6,A17;
+      x [= a by A15,A17;
+      then A18: x c= a by FRMOPEN1:4;
+A19:  g.x = f"x by A2;
+A20:  g.a = f"a by A2;
+      q c= g.a
+      proof
+        let z be object;
+        assume z in q;
+        then z in f"x by A17,A19;
+        then A21: z in dom f & f.z in x by FUNCT_1:def 7;
+        then f.z in a by A18;
+        hence z in g.a by A20,A21,FUNCT_1:def 7;
+      end;
+      hence q [= g.a by FRMOPEN1:4;
+    end;
+    let s be Element of OpenLatt S;
+    assume A22: (g.:X) is_less_than s;
+A23x: X in bool the carrier of OpenLatt T;
+A23e: X c= the carrier of OpenLatt T by A23x,ZFMISC_1:def 1;
+A23: X c= the topology of T by A23e,A3;
+A24: union X in the topology of T by A23,H3;
+    reconsider p = union X as Element of OpenLatt T by A3,A24;
+A25: X is_less_than p
+    proof
+      let q be Element of OpenLatt T;
+      assume A26: q in X;
+      q c= p by A26,ZFMISC_1:74;
+      hence q [= p by FRMOPEN1:4;
+    end;
+    a [= p by A16,A25;
+    then A29: a c= p by FRMOPEN1:4;
+A30: g.a = f"a by A2;
+    g.a c= s
+    proof
+      let z be object;
+      assume z in g.a;
+      then z in f"a by A30;
+      then A31: z in dom f & f.z in a by FUNCT_1:def 7;
+      then f.z in p by A29;
+      then consider W being set such that
+A32:  f.z in W and
+A34:  W in X by TARSKI:def 4;
+      W in the carrier of OpenLatt T by A23e,A34;
+      then reconsider W1 = W as Element of OpenLatt T;
+A36:  W1 in dom g by A6;
+A35:  g.W1 in g.:X by A34,A36,FUNCT_1:def 6;
+      g.W1 [= s by A22,A35;
+      then A38: g.W1 c= s by FRMOPEN1:4;
+A37:  g.W1 = f"W1 by A2;
+      z in f"W1 by A31,A32,FUNCT_1:def 7;
+      then z in g.W1 by A37;
+      hence z in s by A38;
+    end;
+    hence (g.a) [= s by FRMOPEN1:4;
+  end;
+B2: for a, b being Element of OpenLatt T holds
+      g.(a "/\" b) = (g.a) "/\" (g.b)
+  proof
+    let a, b be Element of OpenLatt T;
+A40: a "/\" b = a /\ b by FRMOPEN1:3;
+A41: g.a = f"a by A2;
+A42: g.b = f"b by A2;
+    thus g.(a "/\" b) = f"(a "/\" b) by A2
+      .= f"(a /\ b) by A40
+      .= f"a /\ f"b by FUNCT_1:68
+      .= (g.a) /\ (g.b) by A41,A42
+      .= (g.a) "/\" (g.b) by FRMOPEN1:3;
+  end;
+B3: for a being Element of OpenLatt T st
+      (for r being Element of OpenLatt T holds r [= a)
+    holds for s being Element of OpenLatt S holds s [= (g.a)
+  proof
+    let a be Element of OpenLatt T;
+    assume A50: for r being Element of OpenLatt T holds r [= a;
+    let s be Element of OpenLatt S;
+A51: the carrier of T in the topology of T by PRE_TOPC:def 1;
+    reconsider tT = the carrier of T as Element of OpenLatt T
+      by A3,A51;
+    tT [= a by A50;
+    then A52: tT c= a by FRMOPEN1:4;
+A56: a c= the carrier of T by H1;
+A53: a = the carrier of T by A52,A56,XBOOLE_0:def 10;
+A54: g.a = f"a by A2;
+A55: g.a = the carrier of S by A8,A53,A54;
+    s c= the carrier of S by H2;
+    then s c= g.a by A55;
+    hence s [= (g.a) by FRMOPEN1:4;
+  end;
+  thus g is_SupInf_preserving by B1,B2,B3,FRMFRM01:def 2;
+end;

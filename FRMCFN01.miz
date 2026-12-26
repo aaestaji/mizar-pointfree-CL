@@ -1,0 +1,101 @@
+:: FRMCFN01 - Frame homomorphisms O(R) -> L (pointfree real functions).
+:: Part of the pointfree ring project.
+::
+:: Needs the vocabulary file dict\FRMCFN01.voc (symbol: RealFn).
+:: Imports the local articles FRMOPEN1, FRMFRM01 and FRMINV02.
+
+environ
+
+ vocabularies NUMBERS, REAL_1, XBOOLE_0, PRE_TOPC, SETFAM_1, STRUCT_0,
+      TARSKI, SUBSET_1, RCOMP_1, RELAT_1, CONNSP_2, TOPS_1, FUNCT_1,
+      ORDINAL2, METRIC_1, CARD_1, XXREAL_0, ARYTM_3, REALSET1, ZFMISC_1,
+      XXREAL_1, COMPLEX1, ARYTM_1, PCOMPS_1, FINSET_1, BORSUK_1, TOPMETR,
+      MEMBERED, FUNCT_7, LATTICES, BINOP_1, EQREL_1, PBOOLE, FILTER_1,
+      ORDERS_1, RELAT_2, ORDERS_2, REWRITE1, FILTER_0, XBOOLEAN, LATTICE3,
+      FUNCOP_1, CARD_5, PARTFUN1, FUNCT_2, FRMOPEN1, FRMFRM01, FRMCFN01;
+ notations TARSKI, XBOOLE_0, ZFMISC_1, SUBSET_1, SETFAM_1, ORDINAL1,
+      NUMBERS, MEMBERED, XCMPLX_0, XREAL_0, REAL_1, NAT_1, DOMAIN_1,
+      RELAT_1, REALSET1, FUNCT_1, PARTFUN1, RELSET_1, XXREAL_0, FUNCT_2,
+      FINSET_1, BINOP_1, STRUCT_0, METRIC_1, PRE_TOPC, TOPS_1, TOPS_2,
+      COMPTS_1, PCOMPS_1, CONNSP_2, RCOMP_1, BORSUK_1, COMPLEX1, TOPMETR,
+      LATTICES, FILTER_0, LATTICE2, FILTER_1, RELAT_2, ORDERS_1, ORDERS_2,
+      LATTICE3, FRMOPEN1, FRMFRM01;
+ constructors SETFAM_1, REAL_1, COMPLEX1, RCOMP_1, REALSET1, TOPS_1,
+      TOPS_2, COMPTS_1, BORSUK_1, FINSET_1, MEMBERED, XXREAL_2, PCOMPS_1,
+      BINOP_1, BINOP_2, VALUED_0, TOPMETR, TARSKI, XBOOLE_0, ZFMISC_1,
+      SUBSET_1, RELAT_1, FUNCT_1, DOMAIN_1, ORDERS_2, LATTICE2, FILTER_1,
+      RELSET_1, FILTER_0, PARTFUN1, FUNCT_2, STRUCT_0, LATTICES, PRE_TOPC,
+      LATTICE3, FRMOPEN1, FRMFRM01;
+ registrations XBOOLE_0, SUBSET_1, RELSET_1, XREAL_0, MEMBERED, REALSET1,
+      STRUCT_0, PRE_TOPC, TOPS_1, METRIC_1, METRIC_3, PCOMPS_1, XXREAL_2,
+      BORSUK_1, BINOP_2, VALUED_0, TOPMETR, RELAT_1, FUNCT_1, PARTFUN1,
+      FUNCT_2, LATTICES, ORDERS_2, LATTICE2, RELAT_2, LATTICE3, FRMOPEN1;
+ requirements NUMERALS, REAL, BOOLE, SUBSET, ARITHM;
+ definitions PRE_TOPC, TARSKI, TOPS_2, MEMBERED, XBOOLE_0, LATTICES,
+      RELAT_1, RELAT_2, ORDERS_2, STRUCT_0, LATTICE3, FUNCT_1, FUNCT_2,
+      ZFMISC_1, FRMOPEN1, FRMFRM01;
+ equalities STRUCT_0, BINOP_1, REALSET1, PCOMPS_1, METRIC_1, TOPMETR,
+      LATTICES;
+ expansions PRE_TOPC, TARSKI, TOPS_2, XBOOLE_0, LATTICES, RELAT_2,
+      ORDERS_2, LATTICE3;
+ theorems PRE_TOPC, TARSKI, TOPS_2, ZFMISC_1, XBOOLE_0, XBOOLE_1, FUNCT_1,
+      FUNCT_2, RELAT_1, LATTICES, FRMOPEN1, FRMFRM01, TOPMETR, FRMINV02;
+ schemes FUNCT_2;
+
+begin
+
+:: The set of frame homomorphisms O(R) -> L, i.e. the pointfree
+:: continuous real functions on the frame L.
+
+definition
+  let L be complete Lattice;
+  func RealFn L -> set equals
+  :Def1:
+  { h where h is Function of the carrier of OpenLatt R^1,
+      the carrier of L : h is_SupInf_preserving };
+  correctness;
+end;
+
+theorem Th1:
+  for L being complete Lattice,
+      h being Function of the carrier of OpenLatt R^1, the carrier of L
+  holds h in RealFn L iff h is_SupInf_preserving
+proof
+  let L be complete Lattice;
+  let h be Function of the carrier of OpenLatt R^1, the carrier of L;
+A1: RealFn L = { h9 where h9 is Function of the carrier of OpenLatt R^1,
+      the carrier of L : h9 is_SupInf_preserving } by Def1;
+  hereby
+    assume h in RealFn L;
+    then consider h1 being Function of the carrier of OpenLatt R^1,
+      the carrier of L such that
+A2: h = h1 & h1 is_SupInf_preserving by A1;
+    thus h is_SupInf_preserving by A2;
+  end;
+  assume A3: h is_SupInf_preserving;
+  h in { h9 where h9 is Function of the carrier of OpenLatt R^1,
+      the carrier of L : h9 is_SupInf_preserving } by A3;
+  hence h in RealFn L by A1;
+end;
+
+:: A continuous function X -> R gives a frame homomorphism O(R) -> O(X).
+
+theorem Th2:
+  for X being non empty TopSpace, f being Function of X, R^1
+  st f is continuous
+  holds ex g being Function of the carrier of OpenLatt R^1,
+                               the carrier of OpenLatt X st
+    g in RealFn (OpenLatt X) &
+    for U being Element of OpenLatt R^1 holds g.U = f"U
+proof
+  let X be non empty TopSpace, f be Function of X, R^1;
+  assume A1: f is continuous;
+  consider g being Function of the carrier of OpenLatt R^1,
+    the carrier of OpenLatt X such that
+A2: for U being Element of OpenLatt R^1 holds g.U = f"U
+    by A1,FRMINV02:1;
+  take g;
+  g is_SupInf_preserving by A2,FRMINV02:2;
+  hence g in RealFn (OpenLatt X) by Th1;
+  thus for U being Element of OpenLatt R^1 holds g.U = f"U by A2;
+end;

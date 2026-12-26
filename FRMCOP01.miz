@@ -1,0 +1,334 @@
+:: FRMCOP01 - Bi-closed subsets of L x M (first step to the coproduct).
+:: Part of the pointfree ring project.
+::
+:: Needs dict\FRMCOP01.voc (is_BiClosed_wrt, CopFam, Cop).
+:: Imports the local article FRMMOOR1.
+
+environ
+
+ vocabularies NUMBERS, REAL_1, XBOOLE_0, PRE_TOPC, SETFAM_1, STRUCT_0,
+      TARSKI, SUBSET_1, RCOMP_1, RELAT_1, CONNSP_2, TOPS_1, FUNCT_1,
+      ORDINAL2, METRIC_1, CARD_1, XXREAL_0, ARYTM_3, REALSET1, ZFMISC_1,
+      XXREAL_1, COMPLEX1, ARYTM_1, PCOMPS_1, FINSET_1, BORSUK_1, TOPMETR,
+      MEMBERED, FUNCT_7, LATTICES, BINOP_1, EQREL_1, PBOOLE, FILTER_1,
+      ORDERS_1, RELAT_2, ORDERS_2, REWRITE1, FILTER_0, XBOOLEAN, LATTICE3,
+      FUNCOP_1, CARD_5, PARTFUN1, FUNCT_2, FRMMOOR1, FRMCOP01;
+ notations TARSKI, XBOOLE_0, ZFMISC_1, SUBSET_1, SETFAM_1, ORDINAL1,
+      NUMBERS, MEMBERED, XCMPLX_0, XREAL_0, REAL_1, NAT_1, DOMAIN_1,
+      RELAT_1, REALSET1, FUNCT_1, PARTFUN1, RELSET_1, XXREAL_0, FUNCT_2,
+      FINSET_1, BINOP_1, STRUCT_0, METRIC_1, PRE_TOPC, TOPS_1, TOPS_2,
+      COMPTS_1, PCOMPS_1, CONNSP_2, RCOMP_1, BORSUK_1, COMPLEX1, TOPMETR,
+      LATTICES, FILTER_0, LATTICE2, FILTER_1, RELAT_2, ORDERS_1, ORDERS_2,
+      LATTICE3, FRMMOOR1;
+ constructors SETFAM_1, REAL_1, COMPLEX1, RCOMP_1, REALSET1, TOPS_1,
+      TOPS_2, COMPTS_1, BORSUK_1, FINSET_1, MEMBERED, XXREAL_2, PCOMPS_1,
+      BINOP_1, BINOP_2, VALUED_0, TOPMETR, TARSKI, XBOOLE_0, ZFMISC_1,
+      SUBSET_1, RELAT_1, FUNCT_1, DOMAIN_1, ORDERS_2, LATTICE2, FILTER_1,
+      RELSET_1, FILTER_0, PARTFUN1, FUNCT_2, STRUCT_0, LATTICES, PRE_TOPC,
+      LATTICE3, FRMMOOR1;
+ registrations XBOOLE_0, SUBSET_1, RELSET_1, XREAL_0, MEMBERED, REALSET1,
+      STRUCT_0, PRE_TOPC, TOPS_1, METRIC_1, METRIC_3, PCOMPS_1, XXREAL_2,
+      BORSUK_1, BINOP_2, VALUED_0, TOPMETR, RELAT_1, FUNCT_1, PARTFUN1,
+      FUNCT_2, LATTICES, ORDERS_2, LATTICE2, RELAT_2, LATTICE3, FRMMOOR1;
+ requirements NUMERALS, REAL, BOOLE, SUBSET, ARITHM;
+ definitions PRE_TOPC, TARSKI, TOPS_2, MEMBERED, XBOOLE_0, LATTICES,
+      RELAT_1, RELAT_2, ORDERS_2, STRUCT_0, LATTICE3, FUNCT_1, FUNCT_2,
+      ZFMISC_1, SETFAM_1, FRMMOOR1;
+ equalities STRUCT_0, BINOP_1, REALSET1, PCOMPS_1, METRIC_1, TOPMETR,
+      LATTICES;
+ expansions PRE_TOPC, TARSKI, TOPS_2, XBOOLE_0, LATTICES, RELAT_2,
+      ORDERS_2, LATTICE3;
+ theorems PRE_TOPC, TARSKI, TOPS_2, ZFMISC_1, XBOOLE_0, XBOOLE_1, FUNCT_1,
+      FUNCT_2, RELAT_1, LATTICES, TOPMETR, SETFAM_1, BINOP_1, FRMMOOR1;
+ schemes FUNCT_2, BINOP_1;
+
+begin
+
+:: The family of bi-closed subsets of L x M: lower sets that are closed
+:: under joins (suprema) in each coordinate separately.
+
+definition
+  let L, M be complete Lattice;
+  let U be Subset of [:the carrier of L, the carrier of M:];
+  pred U is_BiClosed_wrt L,M means
+  :Def1:
+    (for a, a9 being Element of L, b, b9 being Element of M st
+       [a,b] in U & a9 [= a & b9 [= b holds [a9,b9] in U) &
+    (for b being Element of M, X being Subset of L, a being Element of L st
+       X is_less_than a &
+       (for r being Element of L st X is_less_than r holds a [= r) &
+       (for x being Element of L st x in X holds [x,b] in U)
+     holds [a,b] in U) &
+    (for a being Element of L, Y being Subset of M, b being Element of M st
+       Y is_less_than b &
+       (for r being Element of M st Y is_less_than r holds b [= r) &
+       (for y being Element of M st y in Y holds [a,y] in U)
+     holds [a,b] in U);
+end;
+
+theorem Th1:
+  for L, M being complete Lattice,
+      V being Subset of [:the carrier of L, the carrier of M:]
+  st V = [:the carrier of L, the carrier of M:]
+  holds V is_BiClosed_wrt L,M
+proof
+  let L, M be complete Lattice,
+      V be Subset of [:the carrier of L, the carrier of M:];
+  assume A1: V = [:the carrier of L, the carrier of M:];
+A2: for a being Element of L, b being Element of M holds [a,b] in V
+  proof
+    let a be Element of L, b be Element of M;
+    a in the carrier of L & b in the carrier of M;
+    hence [a,b] in V by A1,ZFMISC_1:87;
+  end;
+B1: for a, a9 being Element of L, b, b9 being Element of M st
+       [a,b] in V & a9 [= a & b9 [= b holds [a9,b9] in V by A2;
+B2: for b being Element of M, X being Subset of L, a being Element of L
+       st X is_less_than a &
+       (for r being Element of L st X is_less_than r holds a [= r) &
+       (for x being Element of L st x in X holds [x,b] in V)
+     holds [a,b] in V by A2;
+B3: for a being Element of L, Y being Subset of M, b being Element of M
+       st Y is_less_than b &
+       (for r being Element of M st Y is_less_than r holds b [= r) &
+       (for y being Element of M st y in Y holds [a,y] in V)
+     holds [a,b] in V by A2;
+  thus thesis by B1,B2,B3,Def1;
+end;
+
+:: Intersections of bi-closed sets are bi-closed.
+
+theorem Th2:
+  for L, M being complete Lattice, X being non empty set
+  st for Y being set st Y in X holds
+       ex U being Subset of [:the carrier of L, the carrier of M:] st
+         Y = U & U is_BiClosed_wrt L,M
+  holds ex V being Subset of [:the carrier of L, the carrier of M:] st
+    V = meet X & V is_BiClosed_wrt L,M
+proof
+  let L, M be complete Lattice, X be non empty set;
+  assume A1: for Y being set st Y in X holds
+       ex U being Subset of [:the carrier of L, the carrier of M:] st
+         Y = U & U is_BiClosed_wrt L,M;
+A2: X <> {};
+A3: for z being object holds
+      z in meet X iff for Y being set st Y in X holds z in Y
+    by A2,SETFAM_1:def 1;
+  set Y0 = the Element of X;
+A4: Y0 in X;
+  consider U0 being Subset of [:the carrier of L, the carrier of M:] such that
+A5: Y0 = U0 and U0 is_BiClosed_wrt L,M by A1,A4;
+A6: meet X c= [:the carrier of L, the carrier of M:]
+  proof
+    let z be object;
+    assume z in meet X;
+    then z in Y0 by A3,A4;
+    hence z in [:the carrier of L, the carrier of M:] by A5;
+  end;
+  meet X in bool [:the carrier of L, the carrier of M:]
+    by A6,ZFMISC_1:def 1;
+  then reconsider V = meet X as
+    Subset of [:the carrier of L, the carrier of M:];
+B1: for a, a9 being Element of L, b, b9 being Element of M st
+      [a,b] in V & a9 [= a & b9 [= b holds [a9,b9] in V
+  proof
+    let a, a9 be Element of L, b, b9 be Element of M;
+    assume that
+A7: [a,b] in V and
+A8: a9 [= a and
+A9: b9 [= b;
+    for Y being set st Y in X holds [a9,b9] in Y
+    proof
+      let Y be set;
+      assume A10: Y in X;
+      consider U being Subset of [:the carrier of L, the carrier of M:]
+        such that
+A11:  Y = U and
+A12:  U is_BiClosed_wrt L,M by A1,A10;
+A13:  [a,b] in Y by A3,A7,A10;
+A14:  for a, a9 being Element of L, b, b9 being Element of M st
+        [a,b] in U & a9 [= a & b9 [= b holds [a9,b9] in U by A12,Def1;
+      thus [a9,b9] in Y by A8,A9,A11,A13,A14;
+    end;
+    hence [a9,b9] in V by A3;
+  end;
+B2: for b being Element of M, S being Subset of L, a being Element of L st
+      S is_less_than a &
+      (for r being Element of L st S is_less_than r holds a [= r) &
+      (for x being Element of L st x in S holds [x,b] in V)
+    holds [a,b] in V
+  proof
+    let b be Element of M, S be Subset of L, a be Element of L;
+    assume that
+A15: S is_less_than a and
+A16: for r being Element of L st S is_less_than r holds a [= r and
+A17: for x being Element of L st x in S holds [x,b] in V;
+    for Y being set st Y in X holds [a,b] in Y
+    proof
+      let Y be set;
+      assume A18: Y in X;
+      consider U being Subset of [:the carrier of L, the carrier of M:]
+        such that
+A19:  Y = U and
+A20:  U is_BiClosed_wrt L,M by A1,A18;
+A21:  for x being Element of L st x in S holds [x,b] in U
+      proof
+        let x be Element of L;
+        assume x in S;
+        then [x,b] in V by A17;
+        hence [x,b] in U by A3,A18,A19;
+      end;
+A22:  for b being Element of M, S being Subset of L, a being Element of L st
+        S is_less_than a &
+        (for r being Element of L st S is_less_than r holds a [= r) &
+        (for x being Element of L st x in S holds [x,b] in U)
+      holds [a,b] in U by A20,Def1;
+      thus [a,b] in Y by A15,A16,A19,A21,A22;
+    end;
+    hence [a,b] in V by A3;
+  end;
+B3: for a being Element of L, T being Subset of M, b being Element of M st
+      T is_less_than b &
+      (for r being Element of M st T is_less_than r holds b [= r) &
+      (for y being Element of M st y in T holds [a,y] in V)
+    holds [a,b] in V
+  proof
+    let a be Element of L, T be Subset of M, b be Element of M;
+    assume that
+A23: T is_less_than b and
+A24: for r being Element of M st T is_less_than r holds b [= r and
+A25: for y being Element of M st y in T holds [a,y] in V;
+    for Y being set st Y in X holds [a,b] in Y
+    proof
+      let Y be set;
+      assume A26: Y in X;
+      consider U being Subset of [:the carrier of L, the carrier of M:]
+        such that
+A27:  Y = U and
+A28:  U is_BiClosed_wrt L,M by A1,A26;
+A29:  for y being Element of M st y in T holds [a,y] in U
+      proof
+        let y be Element of M;
+        assume y in T;
+        then [a,y] in V by A25;
+        hence [a,y] in U by A3,A26,A27;
+      end;
+A30:  for a being Element of L, T being Subset of M, b being Element of M st
+        T is_less_than b &
+        (for r being Element of M st T is_less_than r holds b [= r) &
+        (for y being Element of M st y in T holds [a,y] in U)
+      holds [a,b] in U by A28,Def1;
+      thus [a,b] in Y by A23,A24,A27,A29,A30;
+    end;
+    hence [a,b] in V by A3;
+  end;
+  take V;
+  thus V = meet X;
+  thus V is_BiClosed_wrt L,M by B1,B2,B3,Def1;
+end;
+
+theorem Th3:
+  for A being set holds A in bool A
+proof
+  let A be set;
+  A c= A
+  proof
+    let z be object;
+    assume z in A;
+    hence z in A;
+  end;
+  hence A in bool A by ZFMISC_1:def 1;
+end;
+
+definition
+  let L, M be complete Lattice;
+  func CopFam(L,M) ->
+    MooreFamily of [:the carrier of L, the carrier of M:] equals
+  { U where U is Subset of [:the carrier of L, the carrier of M:] :
+      U is_BiClosed_wrt L,M };
+  coherence
+  proof
+    set Z = [:the carrier of L, the carrier of M:];
+    set X = { U where U is Subset of Z : U is_BiClosed_wrt L,M };
+A01: Z in bool Z by Th3;
+    reconsider Z1 = Z as Subset of Z by A01;
+A00: Z1 = [:the carrier of L, the carrier of M:];
+A0: Z1 is_BiClosed_wrt L,M by A00,Th1;
+A2: Z in X by A0;
+A3: for W being set st W in X holds W c= Z
+    proof
+      let W be set;
+      assume W in X;
+      then ex U being Subset of Z st W = U & U is_BiClosed_wrt L,M;
+      hence W c= Z;
+    end;
+A4: for Y being set st Y c= X & Y <> {} holds meet Y in X
+    proof
+      let Y be set;
+      assume that
+A5:   Y c= X and
+A6:   Y <> {};
+      reconsider Y1 = Y as non empty set by A6;
+A7:   for W being set st W in Y1 holds
+        ex U being Subset of Z st W = U & U is_BiClosed_wrt L,M
+      proof
+        let W be set;
+        assume W in Y1;
+        then W in X by A5;
+        hence ex U being Subset of Z st W = U & U is_BiClosed_wrt L,M;
+      end;
+      consider V being Subset of Z such that
+A8:   V = meet Y1 and
+A9:   V is_BiClosed_wrt L,M by A7,Th2;
+      thus meet Y in X by A8,A9;
+    end;
+    thus X is MooreFamily of Z by A2,A3,A4,FRMMOOR1:def 1;
+  end;
+end;
+
+definition
+  let L, M be complete Lattice;
+  func Cop(L,M) -> strict LattStr equals
+  :Def3:
+    MooreLatt([:the carrier of L, the carrier of M:], CopFam(L,M));
+  coherence;
+end;
+
+registration
+  let L, M be complete Lattice;
+  cluster Cop(L,M) -> non empty;
+  coherence
+  proof
+A1: Cop(L,M) = MooreLatt([:the carrier of L, the carrier of M:],
+      CopFam(L,M)) by Def3;
+    MooreLatt([:the carrier of L, the carrier of M:], CopFam(L,M))
+      is non empty;
+    hence thesis by A1;
+  end;
+end;
+
+registration
+  let L, M be complete Lattice;
+  cluster Cop(L,M) -> Lattice-like;
+  coherence
+  proof
+A1: Cop(L,M) = MooreLatt([:the carrier of L, the carrier of M:],
+      CopFam(L,M)) by Def3;
+    MooreLatt([:the carrier of L, the carrier of M:], CopFam(L,M))
+      is Lattice-like;
+    hence thesis by A1;
+  end;
+end;
+
+registration
+  let L, M be complete Lattice;
+  cluster Cop(L,M) -> complete;
+  coherence
+  proof
+A1: Cop(L,M) = MooreLatt([:the carrier of L, the carrier of M:],
+      CopFam(L,M)) by Def3;
+    MooreLatt([:the carrier of L, the carrier of M:], CopFam(L,M))
+      is complete;
+    hence thesis by A1;
+  end;
+end;

@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "If you use this formalization, please cite it as below."
+title: "Mizar formalization of the ring of pointfree continuous real functions on a frame"
+type: software
+version: "1.0.0"
+date-released: "2026-12-26"
+authors:
+  - family-names: "Estaji"
+    given-names: "Ali Akbar"
+    orcid: "https://orcid.org/0000-0001-8993-5109"
+    affiliation: "Hakim Sabzevari University, Iran"
+  - family-names: "Estaji"
+    given-names: "Mostafa"
+    affiliation: "Hakim Sabzevari University, Iran"
+repository-code: "https://github.com/aaestaji/mizar-pointfree-CL"
+license: MIT
+keywords:
+  - Mizar
+  - formalized mathematics
+  - pointfree topology
+  - frames
+  - locales
+  - rings of continuous functions
+abstract: >-
+  A Mizar formalization (70 articles, Mizar 8.1.15) showing that the set of
+  frame homomorphisms from the open sets of the reals into a complete frame L
+  is a commutative ring, and relating it to the classical ring C(X) of
+  continuous real functions.

@@ -1,0 +1,317 @@
+:: FRMFRM01 - Frames (infinite distributive law) and the predicate
+:: of preserving arbitrary joins and finite meets.
+:: Part of the pointfree ring project.
+::
+:: Needs the private vocabulary file  dict\FRMFRM01.voc
+:: (new symbols: frame, is_SupInf_preserving).
+
+environ
+
+ vocabularies LATTICES, STRUCT_0, ZFMISC_1, SUBSET_1, FUNCT_1, XBOOLE_0,
+      BINOP_1, EQREL_1, PBOOLE, TARSKI, FILTER_1, ORDERS_1, RELAT_1, RELAT_2,
+      ORDERS_2, XXREAL_0, REWRITE1, FILTER_0, XBOOLEAN, SETFAM_1, LATTICE3,
+      PARTFUN1, FUNCT_2, FRMFRM01;
+ notations TARSKI, XBOOLE_0, ZFMISC_1, SUBSET_1, SETFAM_1, DOMAIN_1, STRUCT_0,
+      FUNCT_1, FUNCT_2, BINOP_1, LATTICES, FILTER_0, LATTICE2, FILTER_1,
+      RELAT_1, RELAT_2, RELSET_1, ORDERS_1, ORDERS_2, PARTFUN1, LATTICE3;
+ constructors TARSKI, XBOOLE_0, ZFMISC_1, SUBSET_1, RELAT_1, FUNCT_1,
+      BINOP_1, DOMAIN_1, ORDERS_2, LATTICE2, FILTER_1, RELSET_1, FILTER_0,
+      PARTFUN1, FUNCT_2, STRUCT_0, LATTICES, LATTICE3;
+ registrations XBOOLE_0, SUBSET_1, RELAT_1, FUNCT_1, RELSET_1, PARTFUN1,
+      FUNCT_2, STRUCT_0, LATTICES, ORDERS_2, LATTICE2, RELAT_2, LATTICE3;
+ requirements SUBSET, BOOLE;
+ theorems FUNCT_1, FUNCT_2, LATTICES, RELAT_1, TARSKI;
+
+begin
+
+:: Frame law: if s is the supremum of X and Y = { a "/\" x : x in X },
+:: then a "/\" s is the supremum of Y.
+
+definition
+  let L be Lattice;
+  attr L is frame means
+  :Def1:
+    for X, Y being Subset of L, a, s being Element of L st
+      (for y being Element of L holds
+         y in Y iff ex x being Element of L st x in X & y = a "/\" x) &
+      X is_less_than s &
+      (for r being Element of L st X is_less_than r holds s [= r)
+    holds
+      Y is_less_than (a "/\" s) &
+      (for r being Element of L st Y is_less_than r holds
+         (a "/\" s) [= r);
+end;
+
+definition
+  let L, M be complete Lattice;
+  let h be Function of the carrier of L, the carrier of M;
+  pred h is_SupInf_preserving means
+  :Def2:
+    (for X being Subset of L, a being Element of L st
+       X is_less_than a &
+       (for r being Element of L st X is_less_than r holds a [= r)
+     holds
+       (h.:X) is_less_than (h.a) &
+       (for s being Element of M st (h.:X) is_less_than s holds
+          (h.a) [= s)) &
+    (for a, b being Element of L holds
+       h.(a "/\" b) = (h.a) "/\" (h.b)) &
+    (for a being Element of L st
+       (for r being Element of L holds r [= a)
+     holds for s being Element of M holds s [= (h.a));
+end;
+
+:: The identity map preserves arbitrary joins and finite meets.
+
+theorem Th1:
+  for L being complete Lattice,
+      h being Function of the carrier of L, the carrier of L
+  st h = id the carrier of L holds h is_SupInf_preserving
+proof
+  let L be complete Lattice;
+  let h be Function of the carrier of L, the carrier of L;
+  assume A1: h = id the carrier of L;
+A2: for x being Element of L holds h.x = x
+  proof
+    let x be Element of L;
+    x in the carrier of L;
+    hence thesis by A1,FUNCT_1:18;
+  end;
+A3: for X being Subset of L holds h.:X = X
+  proof
+    let X be Subset of L;
+    for y being object holds y in h.:X iff y in X
+    proof
+      let y be object;
+      hereby
+        assume y in h.:X;
+        then consider x being object such that
+A4:     x in dom h & x in X & y = h.x by FUNCT_1:def 6;
+        reconsider x as Element of L by A4;
+        y = x by A2,A4;
+        hence y in X by A4;
+      end;
+      assume A5: y in X;
+      then reconsider y1 = y as Element of L;
+      y1 in the carrier of L;
+      then A6: y1 in dom h by A1,RELAT_1:45;
+      h.y1 = y by A2;
+      hence y in h.:X by A5,A6,FUNCT_1:def 6;
+    end;
+    hence thesis by TARSKI:2;
+  end;
+B1: for X being Subset of L, a being Element of L st
+      X is_less_than a &
+      (for r being Element of L st X is_less_than r holds a [= r)
+    holds
+      (h.:X) is_less_than (h.a) &
+      (for s being Element of L st (h.:X) is_less_than s holds
+         (h.a) [= s)
+  proof
+    let X be Subset of L, a be Element of L;
+    assume that
+A7: X is_less_than a and
+A8: for r being Element of L st X is_less_than r holds a [= r;
+A9: h.:X = X by A3;
+A10: h.a = a by A2;
+    thus (h.:X) is_less_than (h.a) by A7,A9,A10;
+    let s be Element of L;
+    assume (h.:X) is_less_than s;
+    hence (h.a) [= s by A8,A9,A10;
+  end;
+B2: for a, b being Element of L holds
+      h.(a "/\" b) = (h.a) "/\" (h.b)
+  proof
+    let a, b be Element of L;
+A13: h.(a "/\" b) = a "/\" b by A2;
+A14: h.a = a by A2;
+A15: h.b = b by A2;
+    thus h.(a "/\" b) = (h.a) "/\" (h.b) by A13,A14,A15;
+  end;
+B3: for a being Element of L st
+      (for r being Element of L holds r [= a)
+    holds for s being Element of L holds s [= (h.a)
+  proof
+    let a be Element of L;
+    assume A11: for r being Element of L holds r [= a;
+A12: h.a = a by A2;
+    let s be Element of L;
+    thus s [= (h.a) by A11,A12;
+  end;
+  thus h is_SupInf_preserving by B1,B2,B3,Def2;
+end;
+
+:: Composition of two such maps (given pointwise as h.x = g.(f.x)).
+
+theorem Th2:
+  for L, M, N being complete Lattice,
+      f being Function of the carrier of L, the carrier of M,
+      g being Function of the carrier of M, the carrier of N,
+      h being Function of the carrier of L, the carrier of N
+  st f is_SupInf_preserving & g is_SupInf_preserving &
+     (for x being Element of L holds h.x = g.(f.x))
+  holds h is_SupInf_preserving
+proof
+  let L, M, N be complete Lattice;
+  let f be Function of the carrier of L, the carrier of M;
+  let g be Function of the carrier of M, the carrier of N;
+  let h be Function of the carrier of L, the carrier of N;
+  assume that
+A1: f is_SupInf_preserving and
+A2: g is_SupInf_preserving and
+A3: for x being Element of L holds h.x = g.(f.x);
+A4: for X being Subset of L, a being Element of L st
+      X is_less_than a &
+      (for r being Element of L st X is_less_than r holds a [= r)
+    holds
+      (f.:X) is_less_than (f.a) &
+      (for s being Element of M st (f.:X) is_less_than s holds
+         (f.a) [= s) by A1,Def2;
+A5: for a, b being Element of L holds
+      f.(a "/\" b) = (f.a) "/\" (f.b) by A1,Def2;
+A6: for a being Element of L st
+      (for r being Element of L holds r [= a)
+    holds for s being Element of M holds s [= (f.a) by A1,Def2;
+A7: for X being Subset of M, a being Element of M st
+      X is_less_than a &
+      (for r being Element of M st X is_less_than r holds a [= r)
+    holds
+      (g.:X) is_less_than (g.a) &
+      (for s being Element of N st (g.:X) is_less_than s holds
+         (g.a) [= s) by A2,Def2;
+A8: for a, b being Element of M holds
+      g.(a "/\" b) = (g.a) "/\" (g.b) by A2,Def2;
+A9: for a being Element of M st
+      (for r being Element of M holds r [= a)
+    holds for s being Element of N holds s [= (g.a) by A2,Def2;
+A10: dom f = the carrier of L by FUNCT_2:def 1;
+A11: dom g = the carrier of M by FUNCT_2:def 1;
+A12: dom h = the carrier of L by FUNCT_2:def 1;
+A13: for X being Subset of L holds h.:X = g.:(f.:X)
+  proof
+    let X be Subset of L;
+    for y being object holds y in h.:X iff y in g.:(f.:X)
+    proof
+      let y be object;
+      hereby
+        assume y in h.:X;
+        then consider x being object such that
+A14:    x in dom h & x in X & y = h.x by FUNCT_1:def 6;
+        reconsider x as Element of L by A14;
+A15:    x in dom f by A10;
+A16:    f.x in f.:X by A14,A15,FUNCT_1:def 6;
+A17:    f.x in dom g by A11;
+        y = g.(f.x) by A3,A14;
+        hence y in g.:(f.:X) by A16,A17,FUNCT_1:def 6;
+      end;
+      assume y in g.:(f.:X);
+      then consider z being object such that
+A18:  z in dom g & z in f.:X & y = g.z by FUNCT_1:def 6;
+      consider x being object such that
+A19:  x in dom f & x in X & z = f.x by A18,FUNCT_1:def 6;
+      reconsider x as Element of L by A19;
+A20:  x in dom h by A12;
+      h.x = g.(f.x) by A3;
+      then y = h.x by A18,A19;
+      hence y in h.:X by A19,A20,FUNCT_1:def 6;
+    end;
+    hence thesis by TARSKI:2;
+  end;
+B1: for X being Subset of L, a being Element of L st
+      X is_less_than a &
+      (for r being Element of L st X is_less_than r holds a [= r)
+    holds
+      (h.:X) is_less_than (h.a) &
+      (for s being Element of N st (h.:X) is_less_than s holds
+         (h.a) [= s)
+  proof
+    let X be Subset of L, a be Element of L;
+    assume that
+C1: X is_less_than a and
+C2: for r being Element of L st X is_less_than r holds a [= r;
+C3: (f.:X) is_less_than (f.a) by A4,C1,C2;
+C4: for s being Element of M st (f.:X) is_less_than s holds
+      (f.a) [= s by A4,C1,C2;
+C5: (g.:(f.:X)) is_less_than (g.(f.a)) &
+    (for s being Element of N st (g.:(f.:X)) is_less_than s holds
+       (g.(f.a)) [= s) by A7,C3,C4;
+C6: h.:X = g.:(f.:X) by A13;
+C7: h.a = g.(f.a) by A3;
+    thus (h.:X) is_less_than (h.a) by C5,C6,C7;
+    let s be Element of N;
+    assume (h.:X) is_less_than s;
+    hence (h.a) [= s by C5,C6,C7;
+  end;
+B2: for a, b being Element of L holds
+      h.(a "/\" b) = (h.a) "/\" (h.b)
+  proof
+    let a, b be Element of L;
+D1: h.(a "/\" b) = g.(f.(a "/\" b)) by A3;
+D2: f.(a "/\" b) = (f.a) "/\" (f.b) by A5;
+D3: g.((f.a) "/\" (f.b)) = (g.(f.a)) "/\" (g.(f.b)) by A8;
+D4: h.a = g.(f.a) by A3;
+D5: h.b = g.(f.b) by A3;
+    thus h.(a "/\" b) = (h.a) "/\" (h.b) by D1,D2,D3,D4,D5;
+  end;
+B3: for a being Element of L st
+      (for r being Element of L holds r [= a)
+    holds for s being Element of N holds s [= (h.a)
+  proof
+    let a be Element of L;
+    assume E1: for r being Element of L holds r [= a;
+E2: for s being Element of M holds s [= (f.a) by A6,E1;
+E3: for s being Element of N holds s [= (g.(f.a)) by A9,E2;
+E4: h.a = g.(f.a) by A3;
+    let s be Element of N;
+    thus s [= (h.a) by E3,E4;
+  end;
+  thus h is_SupInf_preserving by B1,B2,B3,Def2;
+end;
+
+:: Such maps are monotone.
+
+theorem Th3:
+  for L, M being complete Lattice,
+      h being Function of the carrier of L, the carrier of M
+  st h is_SupInf_preserving
+  holds for a, b being Element of L st a [= b holds h.a [= h.b
+proof
+  let L, M be complete Lattice;
+  let h be Function of the carrier of L, the carrier of M;
+  assume A1: h is_SupInf_preserving;
+A2: for a, b being Element of L holds
+      h.(a "/\" b) = (h.a) "/\" (h.b) by A1,Def2;
+  let a, b be Element of L;
+  assume A3: a [= b;
+A4: a "/\" b = a by A3,LATTICES:4;
+A5: h.(a "/\" b) = (h.a) "/\" (h.b) by A2;
+A6: (h.a) "/\" (h.b) = h.a by A4,A5;
+  thus h.a [= h.b by A6,LATTICES:4;
+end;
+
+:: Composing with the identity does not change the property.
+
+theorem Th4:
+  for L, M being complete Lattice,
+      f, h being Function of the carrier of L, the carrier of M
+  st f is_SupInf_preserving &
+     (for x being Element of L holds h.x = f.x)
+  holds h is_SupInf_preserving
+proof
+  let L, M be complete Lattice;
+  let f, h be Function of the carrier of L, the carrier of M;
+  assume that
+A1: f is_SupInf_preserving and
+A2: for x being Element of L holds h.x = f.x;
+  reconsider g = id the carrier of M as
+    Function of the carrier of M, the carrier of M;
+A3: g is_SupInf_preserving by Th1;
+A4: for x being Element of L holds h.x = g.(f.x)
+  proof
+    let x be Element of L;
+    f.x in the carrier of M;
+    then g.(f.x) = f.x by FUNCT_1:18;
+    hence thesis by A2;
+  end;
+  thus h is_SupInf_preserving by Th2,A1,A3,A4;
+end;

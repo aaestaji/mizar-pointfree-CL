@@ -1,0 +1,211 @@
+::  FRMRING1 - C(L) = RealFn L is a commutative ring: the ring axioms
+::  for FPlus, FMult, the constants 0 and 1 and negation, for every
+::  complete frame L.  Collects the articles FRMADD06-14, FRMMUL04-11
+::  and FRMDST07.
+::  Part of the pointfree ring project.
+
+environ
+
+ vocabularies NUMBERS, REAL_1, XBOOLE_0, PRE_TOPC, SETFAM_1, STRUCT_0,
+      TARSKI, SUBSET_1, RCOMP_1, RELAT_1, CONNSP_2, TOPS_1, FUNCT_1,
+      ORDINAL2, METRIC_1, CARD_1, XXREAL_0, ARYTM_3, REALSET1, ZFMISC_1,
+      XXREAL_1, COMPLEX1, ARYTM_1, PCOMPS_1, FINSET_1, BORSUK_1, TOPMETR,
+      MEMBERED, FUNCT_7, LATTICES, BINOP_1, EQREL_1, PBOOLE, FILTER_1,
+      ORDERS_1, RELAT_2, ORDERS_2, REWRITE1, FILTER_0, XBOOLEAN, LATTICE3,
+      FUNCOP_1, CARD_5, PARTFUN1, FUNCT_2, FRMMOOR1, FRMFRM01, FRMCOP01,
+      FRMOPEN1, FRMADD06, FRMMUL04;
+ notations TARSKI, XBOOLE_0, ZFMISC_1, SUBSET_1, SETFAM_1, ORDINAL1,
+      NUMBERS, MEMBERED, XCMPLX_0, XREAL_0, REAL_1, NAT_1, DOMAIN_1,
+      RELAT_1, REALSET1, FUNCT_1, PARTFUN1, RELSET_1, XXREAL_0, FUNCT_2,
+      FINSET_1, BINOP_1, STRUCT_0, METRIC_1, PRE_TOPC, TOPS_1, TOPS_2,
+      COMPTS_1, PCOMPS_1, CONNSP_2, RCOMP_1, BORSUK_1, COMPLEX1, TOPMETR,
+      LATTICES, FILTER_0, LATTICE2, FILTER_1, RELAT_2, ORDERS_1, ORDERS_2,
+      LATTICE3, FRMMOOR1, FRMFRM01, FRMCOP01, FRMOPEN1, FRMADD06, FRMMUL04;
+ constructors SETFAM_1, REAL_1, COMPLEX1, RCOMP_1, REALSET1, TOPS_1,
+      TOPS_2, COMPTS_1, BORSUK_1, FINSET_1, MEMBERED, XXREAL_2, PCOMPS_1,
+      BINOP_1, BINOP_2, VALUED_0, TOPMETR, TARSKI, XBOOLE_0, ZFMISC_1,
+      SUBSET_1, RELAT_1, FUNCT_1, DOMAIN_1, ORDERS_2, LATTICE2, FILTER_1,
+      RELSET_1, FILTER_0, PARTFUN1, FUNCT_2, STRUCT_0, LATTICES, PRE_TOPC,
+      LATTICE3, FRMMOOR1, FRMFRM01, FRMCOP01, FRMOPEN1, FRMADD06, FRMMUL04;
+ registrations XBOOLE_0, SUBSET_1, RELSET_1, XREAL_0, MEMBERED, REALSET1,
+      STRUCT_0, PRE_TOPC, TOPS_1, METRIC_1, METRIC_3, PCOMPS_1, XXREAL_2,
+      BORSUK_1, BINOP_2, VALUED_0, TOPMETR, RELAT_1, FUNCT_1, PARTFUN1,
+      FUNCT_2, LATTICES, ORDERS_2, LATTICE2, RELAT_2, LATTICE3, FRMMOOR1,
+      FRMCOP01, FRMOPEN1;
+ requirements NUMERALS, REAL, BOOLE, SUBSET, ARITHM;
+ definitions PRE_TOPC, TARSKI, TOPS_2, MEMBERED, XBOOLE_0, LATTICES,
+      RELAT_1, RELAT_2, ORDERS_2, STRUCT_0, LATTICE3, FUNCT_1, FUNCT_2,
+      ZFMISC_1, SETFAM_1, PCOMPS_1, FRMMOOR1, FRMFRM01, FRMCOP01,
+      FRMOPEN1, FRMADD06, FRMMUL04;
+ equalities STRUCT_0, BINOP_1, REALSET1, PCOMPS_1, METRIC_1, TOPMETR,
+      LATTICES;
+ expansions PRE_TOPC, TARSKI, TOPS_2, XBOOLE_0, LATTICES, RELAT_2,
+      ORDERS_2, LATTICE3;
+ theorems PRE_TOPC, TARSKI, TOPS_2, ZFMISC_1, XBOOLE_0, XBOOLE_1, FUNCT_1,
+      FUNCT_2, RELAT_1, LATTICES, TOPMETR, SETFAM_1, BINOP_1, XREAL_0,
+      ABSVALUE, XREAL_1, XXREAL_0, XCMPLX_1, COMPLEX1, PCOMPS_1, METRIC_1,
+      FRMMOOR1, FRMFRM01, FRMCOP01, FRMOPEN1, LATTICE3, XXREAL_1,
+      FRMADD06, FRMADD07, FRMADD10, FRMADD11, FRMADD12, FRMADD13,
+      FRMADD14, FRMMUL04, FRMMUL05, FRMMUL08, FRMMUL09, FRMMUL10,
+      FRMMUL11, FRMDST07;
+ schemes FUNCT_2, BINOP_1;
+
+begin
+
+theorem Th1:
+  for L being complete Lattice st L is frame holds
+  (for f, g being Function of the carrier of OpenLatt R^1,
+        the carrier of L
+   st f is_SupInf_preserving & g is_SupInf_preserving
+   holds FPlus(L,f,g) is_SupInf_preserving &
+         FMult(L,f,g) is_SupInf_preserving) &
+  (ex z, o being Function of the carrier of OpenLatt R^1,
+       the carrier of L st
+    z is_SupInf_preserving & o is_SupInf_preserving &
+    (for V being Element of OpenLatt R^1 holds
+      (0 in V implies for r being Element of L holds r [= z.V) &
+      (not 0 in V implies for r being Element of L holds z.V [= r)) &
+    (for V being Element of OpenLatt R^1 holds
+      (1 in V implies for r being Element of L holds r [= o.V) &
+      (not 1 in V implies for r being Element of L holds o.V [= r)) &
+    for f being Function of the carrier of OpenLatt R^1,
+        the carrier of L
+    st f is_SupInf_preserving holds
+      FPlus(L,z,f) = f & FPlus(L,f,z) = f &
+      FMult(L,o,f) = f & FMult(L,f,o) = f &
+      ex n being Function of the carrier of OpenLatt R^1,
+          the carrier of L st
+        n is_SupInf_preserving & FPlus(L,f,n) = z &
+        FPlus(L,n,f) = z) &
+  (for f, g being Function of the carrier of OpenLatt R^1,
+        the carrier of L
+   st f is_SupInf_preserving & g is_SupInf_preserving
+   holds FPlus(L,f,g) = FPlus(L,g,f) & FMult(L,f,g) = FMult(L,g,f)) &
+  (for f, g, h being Function of the carrier of OpenLatt R^1,
+        the carrier of L
+   st f is_SupInf_preserving & g is_SupInf_preserving &
+      h is_SupInf_preserving
+   holds FPlus(L,FPlus(L,f,g),h) = FPlus(L,f,FPlus(L,g,h)) &
+         FMult(L,FMult(L,f,g),h) = FMult(L,f,FMult(L,g,h)) &
+         FMult(L,f,FPlus(L,g,h)) =
+           FPlus(L,FMult(L,f,g),FMult(L,f,h)) &
+         FMult(L,FPlus(L,f,g),h) =
+           FPlus(L,FMult(L,f,h),FMult(L,g,h)))
+proof
+  let L be complete Lattice;
+  assume A1: L is frame;
+  consider z being Function of the carrier of OpenLatt R^1,
+      the carrier of L such that
+Z1: z is_SupInf_preserving and
+Z2: for V being Element of OpenLatt R^1 holds
+      (0 in V implies for r being Element of L holds r [= z.V) &
+      (not 0 in V implies for r being Element of L holds z.V [= r)
+    by FRMADD11:2;
+  consider o being Function of the carrier of OpenLatt R^1,
+      the carrier of L such that
+O1: o is_SupInf_preserving and
+O2: for V being Element of OpenLatt R^1 holds
+      (1 in V implies for r being Element of L holds r [= o.V) &
+      (not 1 in V implies for r being Element of L holds o.V [= r)
+    by FRMMUL09:2;
+  consider N being Function of the carrier of OpenLatt R^1,
+      the carrier of OpenLatt R^1 such that
+N1: for V being Element of OpenLatt R^1, y being Real holds
+      y in N.V iff -y in V and
+N2: N is_SupInf_preserving by FRMADD13:2;
+  thus for f, g being Function of the carrier of OpenLatt R^1,
+        the carrier of L
+   st f is_SupInf_preserving & g is_SupInf_preserving
+   holds FPlus(L,f,g) is_SupInf_preserving &
+         FMult(L,f,g) is_SupInf_preserving
+  proof
+    let f, g be Function of the carrier of OpenLatt R^1,
+        the carrier of L;
+    assume B1: f is_SupInf_preserving & g is_SupInf_preserving;
+    thus FPlus(L,f,g) is_SupInf_preserving by A1,B1,FRMADD06:1;
+    thus FMult(L,f,g) is_SupInf_preserving by A1,B1,FRMMUL04:1;
+  end;
+  thus ex z1, o1 being Function of the carrier of OpenLatt R^1,
+       the carrier of L st
+    z1 is_SupInf_preserving & o1 is_SupInf_preserving &
+    (for V being Element of OpenLatt R^1 holds
+      (0 in V implies for r being Element of L holds r [= z1.V) &
+      (not 0 in V implies for r being Element of L holds z1.V [= r)) &
+    (for V being Element of OpenLatt R^1 holds
+      (1 in V implies for r being Element of L holds r [= o1.V) &
+      (not 1 in V implies for r being Element of L holds o1.V [= r)) &
+    for f being Function of the carrier of OpenLatt R^1,
+        the carrier of L
+    st f is_SupInf_preserving holds
+      FPlus(L,z1,f) = f & FPlus(L,f,z1) = f &
+      FMult(L,o1,f) = f & FMult(L,f,o1) = f &
+      ex n being Function of the carrier of OpenLatt R^1,
+          the carrier of L st
+        n is_SupInf_preserving & FPlus(L,f,n) = z1 &
+        FPlus(L,n,f) = z1
+  proof
+    take z, o;
+    thus z is_SupInf_preserving by Z1;
+    thus o is_SupInf_preserving by O1;
+    thus for V being Element of OpenLatt R^1 holds
+      (0 in V implies for r being Element of L holds r [= z.V) &
+      (not 0 in V implies for r being Element of L holds z.V [= r) by Z2;
+    thus for V being Element of OpenLatt R^1 holds
+      (1 in V implies for r being Element of L holds r [= o.V) &
+      (not 1 in V implies for r being Element of L holds o.V [= r) by O2;
+    let f be Function of the carrier of OpenLatt R^1, the carrier of L;
+    assume C1: f is_SupInf_preserving;
+C2: FPlus(L,z,f) = f by A1,C1,Z1,Z2,FRMADD12:4;
+C3: FPlus(L,f,z) = FPlus(L,z,f) by A1,C1,Z1,FRMADD07:1;
+C4: FMult(L,o,f) = f by A1,C1,O1,O2,FRMMUL10:1;
+C5: FMult(L,f,o) = f by A1,C1,O1,O2,FRMMUL11:1;
+    consider n being Function of the carrier of OpenLatt R^1,
+        the carrier of L such that
+C6: n is_SupInf_preserving and
+C7: FPlus(L,f,n) = z by A1,C1,N1,N2,Z2,FRMADD14:5;
+C8: FPlus(L,n,f) = FPlus(L,f,n) by A1,C1,C6,FRMADD07:1;
+    thus FPlus(L,z,f) = f by C2;
+    thus FPlus(L,f,z) = f by C2,C3;
+    thus FMult(L,o,f) = f by C4;
+    thus FMult(L,f,o) = f by C5;
+    thus ex n1 being Function of the carrier of OpenLatt R^1,
+          the carrier of L st
+        n1 is_SupInf_preserving & FPlus(L,f,n1) = z &
+        FPlus(L,n1,f) = z by C6,C7,C8;
+  end;
+  thus for f, g being Function of the carrier of OpenLatt R^1,
+        the carrier of L
+   st f is_SupInf_preserving & g is_SupInf_preserving
+   holds FPlus(L,f,g) = FPlus(L,g,f) & FMult(L,f,g) = FMult(L,g,f)
+  proof
+    let f, g be Function of the carrier of OpenLatt R^1,
+        the carrier of L;
+    assume B1: f is_SupInf_preserving & g is_SupInf_preserving;
+    thus FPlus(L,f,g) = FPlus(L,g,f) by A1,B1,FRMADD07:1;
+    thus FMult(L,f,g) = FMult(L,g,f) by A1,B1,FRMMUL05:1;
+  end;
+  let f, g, h be Function of the carrier of OpenLatt R^1,
+        the carrier of L;
+  assume D1: f is_SupInf_preserving & g is_SupInf_preserving &
+      h is_SupInf_preserving;
+  thus FPlus(L,FPlus(L,f,g),h) = FPlus(L,f,FPlus(L,g,h))
+    by A1,D1,FRMADD10:2;
+  thus FMult(L,FMult(L,f,g),h) = FMult(L,f,FMult(L,g,h))
+    by A1,D1,FRMMUL08:2;
+  thus FMult(L,f,FPlus(L,g,h)) = FPlus(L,FMult(L,f,g),FMult(L,f,h))
+    by A1,D1,FRMDST07:1;
+D1a: FPlus(L,f,g) is_SupInf_preserving by A1,D1,FRMADD06:1;
+D1b: h is_SupInf_preserving by D1;
+D2: FMult(L,FPlus(L,f,g),h) = FMult(L,h,FPlus(L,f,g))
+    by A1,D1a,D1b,FRMMUL05:1;
+D3: FMult(L,h,FPlus(L,f,g)) = FPlus(L,FMult(L,h,f),FMult(L,h,g))
+    by A1,D1,FRMDST07:1;
+D4: FMult(L,h,f) = FMult(L,f,h) by A1,D1,FRMMUL05:1;
+D5: FMult(L,h,g) = FMult(L,g,h) by A1,D1,FRMMUL05:1;
+D6: FMult(L,FPlus(L,f,g),h) =
+      FPlus(L,FMult(L,h,f),FMult(L,h,g)) by D2,D3;
+D7: FPlus(L,FMult(L,h,f),FMult(L,h,g)) =
+      FPlus(L,FMult(L,f,h),FMult(L,g,h)) by D4,D5;
+  thus FMult(L,FPlus(L,f,g),h) = FPlus(L,FMult(L,f,h),FMult(L,g,h))
+    by D6,D7;
+end;

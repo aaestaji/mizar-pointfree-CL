@@ -1,0 +1,563 @@
+:: FRMCOP03 - The injection M -> L (+) M preserves joins and finite meets.
+:: Part of the pointfree ring project.
+::
+:: Imports the local articles FRMMOOR1, FRMFRM01, FRMCOP01, FRMCOP02.
+
+environ
+
+ vocabularies NUMBERS, REAL_1, XBOOLE_0, PRE_TOPC, SETFAM_1, STRUCT_0,
+      TARSKI, SUBSET_1, RCOMP_1, RELAT_1, CONNSP_2, TOPS_1, FUNCT_1,
+      ORDINAL2, METRIC_1, CARD_1, XXREAL_0, ARYTM_3, REALSET1, ZFMISC_1,
+      XXREAL_1, COMPLEX1, ARYTM_1, PCOMPS_1, FINSET_1, BORSUK_1, TOPMETR,
+      MEMBERED, FUNCT_7, LATTICES, BINOP_1, EQREL_1, PBOOLE, FILTER_1,
+      ORDERS_1, RELAT_2, ORDERS_2, REWRITE1, FILTER_0, XBOOLEAN, LATTICE3,
+      FUNCOP_1, CARD_5, PARTFUN1, FUNCT_2, FRMMOOR1, FRMFRM01, FRMCOP01;
+ notations TARSKI, XBOOLE_0, ZFMISC_1, SUBSET_1, SETFAM_1, ORDINAL1,
+      NUMBERS, MEMBERED, XCMPLX_0, XREAL_0, REAL_1, NAT_1, DOMAIN_1,
+      RELAT_1, REALSET1, FUNCT_1, PARTFUN1, RELSET_1, XXREAL_0, FUNCT_2,
+      FINSET_1, BINOP_1, STRUCT_0, METRIC_1, PRE_TOPC, TOPS_1, TOPS_2,
+      COMPTS_1, PCOMPS_1, CONNSP_2, RCOMP_1, BORSUK_1, COMPLEX1, TOPMETR,
+      LATTICES, FILTER_0, LATTICE2, FILTER_1, RELAT_2, ORDERS_1, ORDERS_2,
+      LATTICE3, FRMMOOR1, FRMFRM01, FRMCOP01;
+ constructors SETFAM_1, REAL_1, COMPLEX1, RCOMP_1, REALSET1, TOPS_1,
+      TOPS_2, COMPTS_1, BORSUK_1, FINSET_1, MEMBERED, XXREAL_2, PCOMPS_1,
+      BINOP_1, BINOP_2, VALUED_0, TOPMETR, TARSKI, XBOOLE_0, ZFMISC_1,
+      SUBSET_1, RELAT_1, FUNCT_1, DOMAIN_1, ORDERS_2, LATTICE2, FILTER_1,
+      RELSET_1, FILTER_0, PARTFUN1, FUNCT_2, STRUCT_0, LATTICES, PRE_TOPC,
+      LATTICE3, FRMMOOR1, FRMFRM01, FRMCOP01;
+ registrations XBOOLE_0, SUBSET_1, RELSET_1, XREAL_0, MEMBERED, REALSET1,
+      STRUCT_0, PRE_TOPC, TOPS_1, METRIC_1, METRIC_3, PCOMPS_1, XXREAL_2,
+      BORSUK_1, BINOP_2, VALUED_0, TOPMETR, RELAT_1, FUNCT_1, PARTFUN1,
+      FUNCT_2, LATTICES, ORDERS_2, LATTICE2, RELAT_2, LATTICE3, FRMMOOR1,
+      FRMCOP01;
+ requirements NUMERALS, REAL, BOOLE, SUBSET, ARITHM;
+ definitions PRE_TOPC, TARSKI, TOPS_2, MEMBERED, XBOOLE_0, LATTICES,
+      RELAT_1, RELAT_2, ORDERS_2, STRUCT_0, LATTICE3, FUNCT_1, FUNCT_2,
+      ZFMISC_1, SETFAM_1, FRMMOOR1, FRMFRM01, FRMCOP01;
+ equalities STRUCT_0, BINOP_1, REALSET1, PCOMPS_1, METRIC_1, TOPMETR,
+      LATTICES;
+ expansions PRE_TOPC, TARSKI, TOPS_2, XBOOLE_0, LATTICES, RELAT_2,
+      ORDERS_2, LATTICE3;
+ theorems PRE_TOPC, TARSKI, TOPS_2, ZFMISC_1, XBOOLE_0, XBOOLE_1, FUNCT_1,
+      FUNCT_2, RELAT_1, LATTICES, TOPMETR, SETFAM_1, BINOP_1, FRMMOOR1,
+      FRMFRM01, FRMCOP01, FRMCOP02;
+ schemes FUNCT_2, BINOP_1;
+
+begin
+
+:: The image of b under the second injection: pairs (x,y) with y [= b,
+:: or x the bottom element.
+
+theorem Th1:
+  for L, M being complete Lattice, b being Element of M
+  ex D being Subset of [:the carrier of L, the carrier of M:] st
+    D is_BiClosed_wrt L,M &
+    for x being Element of L, y being Element of M holds
+      [x,y] in D iff
+        (y [= b or for r being Element of L holds x [= r)
+proof
+  let L, M be complete Lattice, b be Element of M;
+  set A = { y where y is Element of M : y [= b };
+  set B = { x where x is Element of L :
+              for r being Element of L holds x [= r };
+A1: A c= the carrier of M
+  proof
+    let q be object;
+    assume q in A;
+    then consider y being Element of M such that
+A2: q = y and y [= b;
+    thus q in the carrier of M by A2;
+  end;
+A3: B c= the carrier of L
+  proof
+    let q be object;
+    assume q in B;
+    then consider x being Element of L such that
+A4: q = x and for r being Element of L holds x [= r;
+    thus q in the carrier of L by A4;
+  end;
+  set D = [:the carrier of L, A:] \/ [:B, the carrier of M:];
+A5a: for q being object st q in D holds
+       q in [:the carrier of L, the carrier of M:]
+  proof
+    let q be object;
+    assume q in D;
+    then A6: q in [:the carrier of L, A:] or q in [:B, the carrier of M:]
+      by XBOOLE_0:def 3;
+    per cases by A6;
+    suppose q in [:the carrier of L, A:];
+      then consider x, y being object such that
+A7:   x in the carrier of L & y in A & q = [x,y] by ZFMISC_1:def 2;
+      y in the carrier of M by A1,A7;
+      hence q in [:the carrier of L, the carrier of M:]
+        by A7,ZFMISC_1:87;
+    end;
+    suppose q in [:B, the carrier of M:];
+      then consider x, y being object such that
+A8:   x in B & y in the carrier of M & q = [x,y] by ZFMISC_1:def 2;
+      x in the carrier of L by A3,A8;
+      hence q in [:the carrier of L, the carrier of M:]
+        by A8,ZFMISC_1:87;
+    end;
+  end;
+A5: D c= [:the carrier of L, the carrier of M:] by A5a,TARSKI:def 3;
+  D in bool [:the carrier of L, the carrier of M:]
+    by A5,ZFMISC_1:def 1;
+  then reconsider D1 = D as
+    Subset of [:the carrier of L, the carrier of M:];
+A9: for y being Element of M holds y in A iff y [= b
+  proof
+    let y be Element of M;
+    hereby
+      assume y in A;
+      then consider y9 being Element of M such that
+A10:  y = y9 and
+A11:  y9 [= b;
+      thus y [= b by A10,A11;
+    end;
+    assume y [= b;
+    hence y in A;
+  end;
+A12: for x being Element of L holds
+       x in B iff for r being Element of L holds x [= r
+  proof
+    let x be Element of L;
+    hereby
+      assume x in B;
+      then consider x9 being Element of L such that
+A13:  x = x9 and
+A14:  for r being Element of L holds x9 [= r;
+      let r be Element of L;
+      thus x [= r by A13,A14;
+    end;
+    assume for r being Element of L holds x [= r;
+    hence x in B;
+  end;
+A15: for x being Element of L, y being Element of M holds
+       [x,y] in D1 iff (y [= b or for r being Element of L holds x [= r)
+  proof
+    let x be Element of L, y be Element of M;
+    hereby
+      assume [x,y] in D1;
+      then A16: [x,y] in [:the carrier of L, A:] or
+                [x,y] in [:B, the carrier of M:] by XBOOLE_0:def 3;
+      per cases by A16;
+      suppose [x,y] in [:the carrier of L, A:];
+        then y in A by ZFMISC_1:87;
+        hence y [= b or for r being Element of L holds x [= r by A9;
+      end;
+      suppose [x,y] in [:B, the carrier of M:];
+        then x in B by ZFMISC_1:87;
+        hence y [= b or for r being Element of L holds x [= r by A12;
+      end;
+    end;
+    assume A17: y [= b or for r being Element of L holds x [= r;
+    per cases by A17;
+    suppose y [= b;
+      then A18: y in A by A9;
+      x in the carrier of L;
+      then [x,y] in [:the carrier of L, A:] by A18,ZFMISC_1:87;
+      hence [x,y] in D1 by XBOOLE_0:def 3;
+    end;
+    suppose for r being Element of L holds x [= r;
+      then A19: x in B by A12;
+      y in the carrier of M;
+      then [x,y] in [:B, the carrier of M:] by A19,ZFMISC_1:87;
+      hence [x,y] in D1 by XBOOLE_0:def 3;
+    end;
+  end;
+B1: for x, x9 being Element of L, y, y9 being Element of M st
+      [x,y] in D1 & x9 [= x & y9 [= y holds [x9,y9] in D1
+  proof
+    let x, x9 be Element of L, y, y9 be Element of M;
+    assume that
+A20: [x,y] in D1 and
+A21: x9 [= x and
+A22: y9 [= y;
+    A23: y [= b or for r being Element of L holds x [= r by A15,A20;
+    per cases by A23;
+    suppose y [= b;
+      then y9 [= b by A22,LATTICES:7;
+      hence [x9,y9] in D1 by A15;
+    end;
+    suppose A24: for r being Element of L holds x [= r;
+      for r being Element of L holds x9 [= r
+      proof
+        let r be Element of L;
+        x [= r by A24;
+        hence x9 [= r by A21,LATTICES:7;
+      end;
+      hence [x9,y9] in D1 by A15;
+    end;
+  end;
+B2: for e being Element of M, X being Subset of L, c being Element of L st
+      X is_less_than c &
+      (for r being Element of L st X is_less_than r holds c [= r) &
+      (for x being Element of L st x in X holds [x,e] in D1)
+    holds [c,e] in D1
+  proof
+    let e be Element of M, X be Subset of L, c be Element of L;
+    assume that
+A25: X is_less_than c and
+A26: for r being Element of L st X is_less_than r holds c [= r and
+A27: for x being Element of L st x in X holds [x,e] in D1;
+    per cases;
+    suppose A28: e [= b;
+      thus [c,e] in D1 by A15,A28;
+    end;
+    suppose A29: not e [= b;
+A30:  for x being Element of L st x in X holds
+        for r being Element of L holds x [= r
+      proof
+        let x be Element of L;
+        assume x in X;
+        then [x,e] in D1 by A27;
+        then e [= b or for r being Element of L holds x [= r by A15;
+        hence for r being Element of L holds x [= r by A29;
+      end;
+      for r being Element of L holds c [= r
+      proof
+        let r be Element of L;
+        X is_less_than r
+        proof
+          let q be Element of L;
+          assume q in X;
+          hence q [= r by A30;
+        end;
+        hence c [= r by A26;
+      end;
+      hence [c,e] in D1 by A15;
+    end;
+  end;
+B3: for d being Element of L, Y being Subset of M, e being Element of M st
+      Y is_less_than e &
+      (for r being Element of M st Y is_less_than r holds e [= r) &
+      (for y being Element of M st y in Y holds [d,y] in D1)
+    holds [d,e] in D1
+  proof
+    let d be Element of L, Y be Subset of M, e be Element of M;
+    assume that
+A31: Y is_less_than e and
+A32: for r being Element of M st Y is_less_than r holds e [= r and
+A33: for y being Element of M st y in Y holds [d,y] in D1;
+    per cases;
+    suppose A34: for r being Element of L holds d [= r;
+      thus [d,e] in D1 by A15,A34;
+    end;
+    suppose A35: not for r being Element of L holds d [= r;
+A36:  Y is_less_than b
+      proof
+        let q be Element of M;
+        assume q in Y;
+        then [d,q] in D1 by A33;
+        then q [= b or for r being Element of L holds d [= r by A15;
+        hence q [= b by A35;
+      end;
+      e [= b by A32,A36;
+      hence [d,e] in D1 by A15;
+    end;
+  end;
+  take D1;
+  thus D1 is_BiClosed_wrt L,M by B1,B2,B3,FRMCOP01:def 1;
+  thus for x being Element of L, y being Element of M holds
+      [x,y] in D1 iff
+        (y [= b or for r being Element of L holds x [= r) by A15;
+end;
+
+:: The second injection preserves joins, finite meets and the top.
+
+theorem Th2:
+  for L, M being complete Lattice
+  ex j being Function of the carrier of M,
+      the carrier of
+        MooreLatt([:the carrier of L, the carrier of M:], CopFam(L,M)) st
+    j is_SupInf_preserving &
+    for b being Element of M, x being Element of L, y being Element of M
+    holds [x,y] in j.b iff
+        (y [= b or for r being Element of L holds x [= r)
+proof
+  let L, M be complete Lattice;
+  set C = MooreLatt([:the carrier of L, the carrier of M:], CopFam(L,M));
+A1: the carrier of C = CopFam(L,M) by FRMMOOR1:def 2;
+  defpred P[object,object] means
+    ex b being Element of M,
+       D being Subset of [:the carrier of L, the carrier of M:] st
+      b = $1 & $2 = D & D is_BiClosed_wrt L,M &
+      for x being Element of L, y being Element of M holds
+        [x,y] in D iff
+          (y [= b or for r being Element of L holds x [= r);
+A2: for b0 being object st b0 in the carrier of M
+      ex u being object st u in the carrier of C & P[b0,u]
+  proof
+    let b0 be object;
+    assume b0 in the carrier of M;
+    then reconsider b = b0 as Element of M;
+    consider D being Subset of [:the carrier of L, the carrier of M:]
+      such that
+A3: D is_BiClosed_wrt L,M and
+A4: for x being Element of L, y being Element of M holds
+      [x,y] in D iff
+        (y [= b or for r being Element of L holds x [= r) by Th1;
+    D in CopFam(L,M) by A3,FRMCOP02:2;
+    then A5: D in the carrier of C by A1;
+    take D;
+    thus D in the carrier of C by A5;
+    thus P[b0,D]
+    proof
+      take b, D;
+      thus b = b0;
+      thus D = D;
+      thus D is_BiClosed_wrt L,M by A3;
+      thus for x being Element of L, y being Element of M holds
+        [x,y] in D iff
+          (y [= b or for r being Element of L holds x [= r) by A4;
+    end;
+  end;
+  consider j being Function of the carrier of M, the carrier of C such that
+A6: for b0 being object st b0 in the carrier of M holds P[b0,j.b0]
+    from FUNCT_2:sch 1(A2);
+A7: for b being Element of M ex D being Subset of
+      [:the carrier of L, the carrier of M:] st
+      j.b = D &
+      for x being Element of L, y being Element of M holds
+        [x,y] in D iff
+          (y [= b or for r being Element of L holds x [= r)
+  proof
+    let b be Element of M;
+    b in the carrier of M;
+    then P[b,j.b] by A6;
+    then consider b9 being Element of M,
+      D being Subset of [:the carrier of L, the carrier of M:] such that
+A8: b9 = b and
+A9: j.b = D and
+    D is_BiClosed_wrt L,M and
+A10: for x being Element of L, y being Element of M holds
+      [x,y] in D iff
+        (y [= b9 or for r being Element of L holds x [= r);
+    take D;
+    thus j.b = D by A9;
+    thus for x being Element of L, y being Element of M holds
+      [x,y] in D iff
+        (y [= b or for r being Element of L holds x [= r) by A8,A10;
+  end;
+A11: for b being Element of M, x being Element of L, y being Element of M
+     holds [x,y] in j.b iff
+         (y [= b or for r being Element of L holds x [= r)
+  proof
+    let b be Element of M, x be Element of L, y be Element of M;
+    consider D being Subset of [:the carrier of L, the carrier of M:]
+      such that
+A12: j.b = D and
+A13: for x being Element of L, y being Element of M holds
+       [x,y] in D iff
+         (y [= b or for r being Element of L holds x [= r) by A7;
+    thus [x,y] in j.b iff
+      (y [= b or for r being Element of L holds x [= r) by A12,A13;
+  end;
+A14: for b being Element of M, z being object st z in j.b holds
+       z in [:the carrier of L, the carrier of M:]
+  proof
+    let b be Element of M, z be object;
+    assume A15: z in j.b;
+    consider D being Subset of [:the carrier of L, the carrier of M:]
+      such that
+A16: j.b = D and
+    for x being Element of L, y being Element of M holds
+       [x,y] in D iff
+         (y [= b or for r being Element of L holds x [= r) by A7;
+    thus z in [:the carrier of L, the carrier of M:] by A15,A16;
+  end;
+A17: for s being Element of C, z being object st z in s holds
+       z in [:the carrier of L, the carrier of M:]
+  proof
+    let s be Element of C, z be object;
+    assume A18: z in s;
+    s in the carrier of C;
+    then A19: s in CopFam(L,M) by A1;
+    for W being set st W in CopFam(L,M) holds
+      W c= [:the carrier of L, the carrier of M:] by FRMMOOR1:def 1;
+    then s c= [:the carrier of L, the carrier of M:] by A19;
+    hence z in [:the carrier of L, the carrier of M:] by A18;
+  end;
+A20: dom j = the carrier of M by FUNCT_2:def 1;
+B1: for X being Subset of M, a being Element of M st
+      X is_less_than a &
+      (for r being Element of M st X is_less_than r holds a [= r)
+    holds
+      (j.:X) is_less_than (j.a) &
+      (for s being Element of C st (j.:X) is_less_than s holds
+         (j.a) [= s)
+  proof
+    let X be Subset of M, a be Element of M;
+    assume that
+A21: X is_less_than a and
+A22: for r being Element of M st X is_less_than r holds a [= r;
+    thus (j.:X) is_less_than (j.a)
+    proof
+      let q be Element of C;
+      assume q in j.:X;
+      then consider x being object such that
+A23:  x in dom j & x in X & q = j.x by FUNCT_1:def 6;
+      reconsider x as Element of M by A20,A23;
+A24:  x [= a by A21,A23;
+      for z being object st z in q holds z in j.a
+      proof
+        let z be object;
+        assume A25: z in q;
+        then z in [:the carrier of L, the carrier of M:] by A17;
+        then consider u being Element of L, v being Element of M such that
+A26:    z = [u,v] by FRMCOP02:1;
+        [u,v] in j.x by A23,A25,A26;
+        then v [= x or for r being Element of L holds u [= r by A11;
+        then v [= a or for r being Element of L holds u [= r
+          by A24,LATTICES:7;
+        hence z in j.a by A11,A26;
+      end;
+      then q c= j.a by TARSKI:def 3;
+      hence q [= j.a by FRMMOOR1:4;
+    end;
+    let s be Element of C;
+    assume A27: (j.:X) is_less_than s;
+    s in the carrier of C;
+    then A28: s in CopFam(L,M) by A1;
+    for W being set st W in CopFam(L,M) holds
+      W c= [:the carrier of L, the carrier of M:] by FRMMOOR1:def 1;
+    then A29: s c= [:the carrier of L, the carrier of M:] by A28;
+    s in bool [:the carrier of L, the carrier of M:]
+      by A29,ZFMISC_1:def 1;
+    then reconsider s1 = s as
+      Subset of [:the carrier of L, the carrier of M:];
+A30: s1 is_BiClosed_wrt L,M by A28,FRMCOP02:2;
+A31: (for x, x9 being Element of L, y, y9 being Element of M st
+        [x,y] in s1 & x9 [= x & y9 [= y holds [x9,y9] in s1) &
+     (for b being Element of M, Xs being Subset of L, c being Element of L
+        st Xs is_less_than c &
+        (for r being Element of L st Xs is_less_than r holds c [= r) &
+        (for x being Element of L st x in Xs holds [x,b] in s1)
+      holds [c,b] in s1) &
+     (for d being Element of L, Y being Subset of M, b being Element of M
+        st Y is_less_than b &
+        (for r being Element of M st Y is_less_than r holds b [= r) &
+        (for y being Element of M st y in Y holds [d,y] in s1)
+      holds [d,b] in s1) by A30,FRMCOP01:def 1;
+A32: for x being Element of M st x in X holds j.x c= s
+    proof
+      let x be Element of M;
+      assume A33: x in X;
+      x in dom j by A20;
+      then j.x in j.:X by A33,FUNCT_1:def 6;
+      then j.x [= s by A27;
+      hence j.x c= s by FRMMOOR1:4;
+    end;
+    for z being object st z in j.a holds z in s
+    proof
+      let z be object;
+      assume A34: z in j.a;
+      then z in [:the carrier of L, the carrier of M:] by A14;
+      then consider u being Element of L, v being Element of M such that
+A35:  z = [u,v] by FRMCOP02:1;
+      [u,v] in j.a by A34,A35;
+      then A36: v [= a or for r being Element of L holds u [= r by A11;
+      per cases by A36;
+      suppose A37: v [= a;
+A38:    for y being Element of M st y in X holds [u,y] in s1
+        proof
+          let y be Element of M;
+          assume A39: y in X;
+          y [= y;
+          then A40: [u,y] in j.y by A11;
+          j.y c= s by A32,A39;
+          hence [u,y] in s1 by A40;
+        end;
+        [u,a] in s1 by A21,A22,A31,A38;
+        then [u,v] in s1 by A31,A37;
+        hence z in s by A35;
+      end;
+      suppose A41: for r being Element of L holds u [= r;
+        reconsider E = {} as Subset of L by XBOOLE_1:2;
+A42:    E is_less_than u;
+A43:    for r being Element of L st E is_less_than r holds u [= r by A41;
+A44:    for x being Element of L st x in E holds [x,v] in s1;
+        [u,v] in s1 by A31,A41,A42,A43,A44;
+        hence z in s by A35;
+      end;
+    end;
+    then j.a c= s by TARSKI:def 3;
+    hence (j.a) [= s by FRMMOOR1:4;
+  end;
+B2: for a, b being Element of M holds
+      j.(a "/\" b) = (j.a) "/\" (j.b)
+  proof
+    let a, b be Element of M;
+A45: (j.a) "/\" (j.b) = j.a /\ j.b by FRMMOOR1:2;
+    for z being object holds z in j.(a "/\" b) iff z in j.a /\ j.b
+    proof
+      let z be object;
+      hereby
+        assume A46: z in j.(a "/\" b);
+        then z in [:the carrier of L, the carrier of M:] by A14;
+        then consider u being Element of L, v being Element of M such that
+A47:    z = [u,v] by FRMCOP02:1;
+        [u,v] in j.(a "/\" b) by A46,A47;
+        then A48: v [= a "/\" b or for r being Element of L holds u [= r
+          by A11;
+A49:    a "/\" b [= a & a "/\" b [= b by FRMCOP02:4;
+        v [= a or for r being Element of L holds u [= r
+          by A48,A49,LATTICES:7;
+        then A50: z in j.a by A11,A47;
+        v [= b or for r being Element of L holds u [= r
+          by A48,A49,LATTICES:7;
+        then z in j.b by A11,A47;
+        hence z in j.a /\ j.b by A50,XBOOLE_0:def 4;
+      end;
+      assume A51: z in j.a /\ j.b;
+      then A52: z in j.a & z in j.b by XBOOLE_0:def 4;
+      z in [:the carrier of L, the carrier of M:] by A14,A52;
+      then consider u being Element of L, v being Element of M such that
+A53:  z = [u,v] by FRMCOP02:1;
+      [u,v] in j.a & [u,v] in j.b by A52,A53;
+      then A54: (v [= a or for r being Element of L holds u [= r) &
+                (v [= b or for r being Element of L holds u [= r) by A11;
+      v [= a "/\" b or for r being Element of L holds u [= r
+      proof
+        per cases;
+        suppose for r being Element of L holds u [= r;
+          hence thesis;
+        end;
+        suppose A55: not for r being Element of L holds u [= r;
+          then v [= a & v [= b by A54;
+          hence thesis by FRMCOP02:5;
+        end;
+      end;
+      hence z in j.(a "/\" b) by A11,A53;
+    end;
+    then j.(a "/\" b) = j.a /\ j.b by TARSKI:2;
+    hence j.(a "/\" b) = (j.a) "/\" (j.b) by A45;
+  end;
+B3: for a being Element of M st
+      (for r being Element of M holds r [= a)
+    holds for s being Element of C holds s [= (j.a)
+  proof
+    let a be Element of M;
+    assume A56: for r being Element of M holds r [= a;
+    let s be Element of C;
+    for z being object st z in s holds z in j.a
+    proof
+      let z be object;
+      assume A57: z in s;
+      then z in [:the carrier of L, the carrier of M:] by A17;
+      then consider u being Element of L, v being Element of M such that
+A58:  z = [u,v] by FRMCOP02:1;
+      v [= a by A56;
+      then v [= a or for r being Element of L holds u [= r;
+      hence z in j.a by A11,A58;
+    end;
+    then s c= j.a by TARSKI:def 3;
+    hence s [= (j.a) by FRMMOOR1:4;
+  end;
+  take j;
+  thus j is_SupInf_preserving by B1,B2,B3,FRMFRM01:def 2;
+  thus for b being Element of M, x being Element of L, y being Element of M
+    holds [x,y] in j.b iff
+      (y [= b or for r being Element of L holds x [= r) by A11;
+end;

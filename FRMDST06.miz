@@ -1,0 +1,273 @@
+::  FRMDST06 - Distributivity, easy inequality:
+::  (FMult(f,g) + FMult(f,h)).V [= FMult(f,g+h).V.
+::  Part of the pointfree ring project.
+::
+::  Imports FRMADD06, FRMADD08, FRMMUL01, FRMMUL04 and the coproduct
+::  articles.
+
+environ
+
+ vocabularies NUMBERS, REAL_1, XBOOLE_0, PRE_TOPC, SETFAM_1, STRUCT_0,
+      TARSKI, SUBSET_1, RCOMP_1, RELAT_1, CONNSP_2, TOPS_1, FUNCT_1,
+      ORDINAL2, METRIC_1, CARD_1, XXREAL_0, ARYTM_3, REALSET1, ZFMISC_1,
+      XXREAL_1, COMPLEX1, ARYTM_1, PCOMPS_1, FINSET_1, BORSUK_1, TOPMETR,
+      MEMBERED, FUNCT_7, LATTICES, BINOP_1, EQREL_1, PBOOLE, FILTER_1,
+      ORDERS_1, RELAT_2, ORDERS_2, REWRITE1, FILTER_0, XBOOLEAN, LATTICE3,
+      FUNCOP_1, CARD_5, PARTFUN1, FUNCT_2, FRMMOOR1, FRMFRM01, FRMCOP01,
+      FRMOPEN1, FRMADD06, FRMMUL04;
+ notations TARSKI, XBOOLE_0, ZFMISC_1, SUBSET_1, SETFAM_1, ORDINAL1,
+      NUMBERS, MEMBERED, XCMPLX_0, XREAL_0, REAL_1, NAT_1, DOMAIN_1,
+      RELAT_1, REALSET1, FUNCT_1, PARTFUN1, RELSET_1, XXREAL_0, FUNCT_2,
+      FINSET_1, BINOP_1, STRUCT_0, METRIC_1, PRE_TOPC, TOPS_1, TOPS_2,
+      COMPTS_1, PCOMPS_1, CONNSP_2, RCOMP_1, BORSUK_1, COMPLEX1, TOPMETR,
+      LATTICES, FILTER_0, LATTICE2, FILTER_1, RELAT_2, ORDERS_1, ORDERS_2,
+      LATTICE3, FRMMOOR1, FRMFRM01, FRMCOP01, FRMOPEN1, FRMADD06, FRMMUL04;
+ constructors SETFAM_1, REAL_1, COMPLEX1, RCOMP_1, REALSET1, TOPS_1,
+      TOPS_2, COMPTS_1, BORSUK_1, FINSET_1, MEMBERED, XXREAL_2, PCOMPS_1,
+      BINOP_1, BINOP_2, VALUED_0, TOPMETR, TARSKI, XBOOLE_0, ZFMISC_1,
+      SUBSET_1, RELAT_1, FUNCT_1, DOMAIN_1, ORDERS_2, LATTICE2, FILTER_1,
+      RELSET_1, FILTER_0, PARTFUN1, FUNCT_2, STRUCT_0, LATTICES, PRE_TOPC,
+      LATTICE3, FRMMOOR1, FRMFRM01, FRMCOP01, FRMOPEN1, FRMADD06, FRMMUL04;
+ registrations XBOOLE_0, SUBSET_1, RELSET_1, XREAL_0, MEMBERED, REALSET1,
+      STRUCT_0, PRE_TOPC, TOPS_1, METRIC_1, METRIC_3, PCOMPS_1, XXREAL_2,
+      BORSUK_1, BINOP_2, VALUED_0, TOPMETR, RELAT_1, FUNCT_1, PARTFUN1,
+      FUNCT_2, LATTICES, ORDERS_2, LATTICE2, RELAT_2, LATTICE3, FRMMOOR1,
+      FRMCOP01, FRMOPEN1;
+ requirements NUMERALS, REAL, BOOLE, SUBSET, ARITHM;
+ definitions PRE_TOPC, TARSKI, TOPS_2, MEMBERED, XBOOLE_0, LATTICES,
+      RELAT_1, RELAT_2, ORDERS_2, STRUCT_0, LATTICE3, FUNCT_1, FUNCT_2,
+      ZFMISC_1, SETFAM_1, PCOMPS_1, FRMMOOR1, FRMFRM01, FRMCOP01,
+      FRMOPEN1, FRMADD06, FRMMUL04;
+ equalities STRUCT_0, BINOP_1, REALSET1, PCOMPS_1, METRIC_1, TOPMETR,
+      LATTICES;
+ expansions PRE_TOPC, TARSKI, TOPS_2, XBOOLE_0, LATTICES, RELAT_2,
+      ORDERS_2, LATTICE3;
+ theorems PRE_TOPC, TARSKI, TOPS_2, ZFMISC_1, XBOOLE_0, XBOOLE_1, FUNCT_1,
+      FUNCT_2, RELAT_1, LATTICES, TOPMETR, SETFAM_1, BINOP_1, XREAL_0,
+      ABSVALUE, XREAL_1, XXREAL_0, XCMPLX_1, COMPLEX1, PCOMPS_1, METRIC_1,
+      FRMMOOR1, FRMFRM01, FRMCOP01, FRMOPEN1, LATTICE3, XXREAL_1,
+      FRMCOP02, FRMCOP04, FRMCOP05, FRMCOP06, FRMADD06, FRMADD08,
+      FRMMUL01, FRMMUL04;
+ schemes FUNCT_2, BINOP_1;
+
+begin
+
+theorem Th1:
+  for L being complete Lattice,
+      f, g being Function of the carrier of OpenLatt R^1,
+        the carrier of L,
+      V being Element of OpenLatt R^1, a, r being Element of L
+  st L is frame & f is_SupInf_preserving & g is_SupInf_preserving &
+     (for A, B being Element of OpenLatt R^1
+      st (for x, y being Real st x in A & y in B holds x * y in V)
+      holds a "/\" (f.A "/\" g.B) [= r)
+  holds a "/\" FMult(L,f,g).V [= r
+proof
+  let L be complete Lattice,
+      f, g be Function of the carrier of OpenLatt R^1, the carrier of L,
+      V be Element of OpenLatt R^1, a, r be Element of L;
+  assume that
+A1: L is frame and
+A2: f is_SupInf_preserving and
+A3: g is_SupInf_preserving and
+A4: for A, B being Element of OpenLatt R^1
+      st (for x, y being Real st x in A & y in B holds x * y in V)
+      holds a "/\" (f.A "/\" g.B) [= r;
+  set P = FMult(L,f,g);
+PA: P is_SupInf_preserving &
+    for W being Element of OpenLatt R^1 holds
+      (for A, B being Element of OpenLatt R^1
+       st (for x, y being Real st x in A & y in B holds x * y in W)
+       holds f.A "/\" g.B [= P.W) &
+      (for q being Element of L
+       st (for A, B being Element of OpenLatt R^1
+           st (for x, y being Real st x in A & y in B holds x * y in W)
+           holds f.A "/\" g.B [= q)
+       holds P.W [= q) by A1,A2,A3,FRMMUL04:1;
+  consider D being Subset of [:the carrier of OpenLatt R^1,
+    the carrier of OpenLatt R^1:] such that
+E1: D is_BiClosed_wrt OpenLatt R^1, OpenLatt R^1 and
+E2: for x, y being Element of OpenLatt R^1 holds
+      [x,y] in D iff
+        for s, u being Real st s in x & u in y holds s * u in V
+      by FRMMUL01:3;
+E3: for x, y being Element of OpenLatt R^1 st [x,y] in D holds
+      f.x "/\" g.y [= P.V
+  proof
+    let x, y be Element of OpenLatt R^1;
+    assume [x,y] in D;
+    then for s, u being Real st s in x & u in y holds s * u in V by E2;
+    hence f.x "/\" g.y [= P.V by PA;
+  end;
+E4: for r1 being Element of L
+    st (for x, y being Element of OpenLatt R^1 st [x,y] in D holds
+          f.x "/\" g.y [= r1)
+    holds P.V [= r1
+  proof
+    let r1 be Element of L;
+    assume F1: for x, y being Element of OpenLatt R^1 st [x,y] in D holds
+        f.x "/\" g.y [= r1;
+F2: for x, y being Element of OpenLatt R^1
+    st (for s, u being Real st s in x & u in y holds s * u in V)
+    holds f.x "/\" g.y [= r1
+    proof
+      let x, y be Element of OpenLatt R^1;
+      assume for s, u being Real st s in x & u in y holds s * u in V;
+      then [x,y] in D by E2;
+      hence f.x "/\" g.y [= r1 by F1;
+    end;
+    thus P.V [= r1 by F2,PA;
+  end;
+  consider T being Subset of L such that
+G1a: for t being Element of L holds
+      t in T iff ex x, y being Element of OpenLatt R^1 st
+        [x,y] in D & t = f.x "/\" g.y and
+G2: T is_less_than P.V and
+G3: for r1 being Element of L st T is_less_than r1 holds P.V [= r1
+    by E3,E4,FRMCOP06:3;
+G4: for t being Element of L st t in T holds a "/\" t [= r
+  proof
+    let t be Element of L;
+    assume t in T;
+    then consider x, y being Element of OpenLatt R^1 such that
+H1: [x,y] in D and
+H2: t = f.x "/\" g.y by G1a;
+H3: for s, u being Real st s in x & u in y holds s * u in V by H1,E2;
+    thus a "/\" t [= r by H2,H3,A4;
+  end;
+  thus a "/\" P.V [= r by A1,G2,G3,G4,FRMCOP05:3;
+end;
+
+theorem Th2:
+  for L being complete Lattice,
+      f, g, h being Function of the carrier of OpenLatt R^1,
+        the carrier of L
+  st L is frame & f is_SupInf_preserving & g is_SupInf_preserving &
+     h is_SupInf_preserving
+  for V being Element of OpenLatt R^1 holds
+    FPlus(L,FMult(L,f,g),FMult(L,f,h)).V [= FMult(L,f,FPlus(L,g,h)).V
+proof
+  let L be complete Lattice,
+      f, g, h be Function of the carrier of OpenLatt R^1,
+        the carrier of L;
+  assume that
+A1: L is frame and
+A2: f is_SupInf_preserving and
+A3: g is_SupInf_preserving and
+A4: h is_SupInf_preserving;
+  set G = FPlus(L,g,h);
+  set P1 = FMult(L,f,g);
+  set P2 = FMult(L,f,h);
+  set M = FMult(L,f,G);
+  set Rr = FPlus(L,P1,P2);
+GA: G is_SupInf_preserving &
+    for V being Element of OpenLatt R^1 holds
+      (for A, B being Element of OpenLatt R^1
+       st (for a, b being Real st a in A & b in B holds a + b in V)
+       holds g.A "/\" h.B [= G.V) &
+      (for r being Element of L
+       st (for A, B being Element of OpenLatt R^1
+           st (for a, b being Real st a in A & b in B holds a + b in V)
+           holds g.A "/\" h.B [= r)
+       holds G.V [= r) by A1,A3,A4,FRMADD06:1;
+G1: G is_SupInf_preserving by GA;
+MA: M is_SupInf_preserving &
+    for V being Element of OpenLatt R^1 holds
+      (for A, B being Element of OpenLatt R^1
+       st (for a, b being Real st a in A & b in B holds a * b in V)
+       holds f.A "/\" G.B [= M.V) &
+      (for r being Element of L
+       st (for A, B being Element of OpenLatt R^1
+           st (for a, b being Real st a in A & b in B holds a * b in V)
+           holds f.A "/\" G.B [= r)
+       holds M.V [= r) by A1,A2,G1,FRMMUL04:1;
+P1A: P1 is_SupInf_preserving by A1,A2,A3,FRMMUL04:1;
+P2A: P2 is_SupInf_preserving by A1,A2,A4,FRMMUL04:1;
+RA: Rr is_SupInf_preserving &
+    for V being Element of OpenLatt R^1 holds
+      (for A, B being Element of OpenLatt R^1
+       st (for a, b being Real st a in A & b in B holds a + b in V)
+       holds P1.A "/\" P2.B [= Rr.V) &
+      (for r being Element of L
+       st (for A, B being Element of OpenLatt R^1
+           st (for a, b being Real st a in A & b in B holds a + b in V)
+           holds P1.A "/\" P2.B [= r)
+       holds Rr.V [= r) by A1,P1A,P2A,FRMADD06:1;
+Fm: for a, b being Element of OpenLatt R^1 holds
+      f.(a "/\" b) = (f.a) "/\" (f.b) by A2,FRMFRM01:def 2;
+  let V be Element of OpenLatt R^1;
+HX: for X, Y being Element of OpenLatt R^1
+    st (for x, y being Real st x in X & y in Y holds x + y in V)
+    holds P1.X "/\" P2.Y [= M.V
+  proof
+    let X, Y be Element of OpenLatt R^1;
+    assume C1: for x, y being Real st x in X & y in Y holds x + y in V;
+K1: for A2x, Dx being Element of OpenLatt R^1
+    st (for x, y being Real st x in A2x & y in Dx holds x * y in Y)
+    holds P1.X "/\" (f.A2x "/\" h.Dx) [= M.V
+    proof
+      let A2x, Dx be Element of OpenLatt R^1;
+      assume C2: for x, y being Real st x in A2x & y in Dx holds x * y in Y;
+K2:   for A1x, Cx being Element of OpenLatt R^1
+      st (for x, y being Real st x in A1x & y in Cx holds x * y in X)
+      holds (f.A2x "/\" h.Dx) "/\" (f.A1x "/\" g.Cx) [= M.V
+      proof
+        let A1x, Cx be Element of OpenLatt R^1;
+        assume C3: for x, y being Real st x in A1x & y in Cx holds
+          x * y in X;
+        consider B being Element of OpenLatt R^1 such that
+C4:     for x being Real holds x in B iff
+          ex c, d being Real st c in Cx & d in Dx & x = c + d
+          by FRMADD08:1;
+        set Ax = A1x "/\" A2x;
+C5:     Ax = A1x /\ A2x by FRMOPEN1:3;
+C6:     for a, b being Real st a in Ax & b in B holds a * b in V
+        proof
+          let a, b be Real;
+          assume D1: a in Ax & b in B;
+D2:       a in A1x & a in A2x by D1,C5,XBOOLE_0:def 4;
+          consider c, d being Real such that
+D3:       c in Cx and
+D4:       d in Dx and
+D5:       b = c + d by D1,C4;
+D6:       a * c in X by D2,D3,C3;
+D7:       a * d in Y by D2,D4,C2;
+D8:       a * c + a * d in V by D6,D7,C1;
+          thus a * b in V by D5,D8;
+        end;
+K3:     f.Ax "/\" G.B [= M.V by C6,MA;
+K4:     for c, d being Real st c in Cx & d in Dx holds c + d in B
+        proof
+          let c, d be Real;
+          assume c in Cx & d in Dx;
+          then ex c1, d1 being Real st c1 in Cx & d1 in Dx & c + d = c1 + d1;
+          hence c + d in B by C4;
+        end;
+K5:     g.Cx "/\" h.Dx [= G.B by K4,GA;
+        set x0 = (f.A2x "/\" h.Dx) "/\" (f.A1x "/\" g.Cx);
+L1:     x0 [= f.A2x "/\" h.Dx & x0 [= f.A1x "/\" g.Cx by FRMCOP02:4;
+L2:     f.A2x "/\" h.Dx [= f.A2x & f.A2x "/\" h.Dx [= h.Dx
+          by FRMCOP02:4;
+L3:     f.A1x "/\" g.Cx [= f.A1x & f.A1x "/\" g.Cx [= g.Cx
+          by FRMCOP02:4;
+L4:     x0 [= f.A2x by L1,L2,LATTICES:7;
+L5:     x0 [= h.Dx by L1,L2,LATTICES:7;
+L6:     x0 [= f.A1x by L1,L3,LATTICES:7;
+L7:     x0 [= g.Cx by L1,L3,LATTICES:7;
+L8:     x0 [= f.A1x "/\" f.A2x by L6,L4,FRMCOP02:5;
+L9:     f.Ax = f.A1x "/\" f.A2x by Fm;
+L10:    x0 [= f.Ax by L8,L9;
+L11:    x0 [= g.Cx "/\" h.Dx by L7,L5,FRMCOP02:5;
+L12:    x0 [= G.B by L11,K5,LATTICES:7;
+L13:    x0 [= f.Ax "/\" G.B by L10,L12,FRMCOP02:5;
+        thus x0 [= M.V by L13,K3,LATTICES:7;
+      end;
+K6:   (f.A2x "/\" h.Dx) "/\" P1.X [= M.V by K2,A1,A2,A3,Th1;
+K7:   P1.X "/\" (f.A2x "/\" h.Dx) = (f.A2x "/\" h.Dx) "/\" P1.X
+        by LATTICES:def 6;
+      thus P1.X "/\" (f.A2x "/\" h.Dx) [= M.V by K6,K7;
+    end;
+    thus P1.X "/\" P2.Y [= M.V by K1,A1,A2,A4,Th1;
+  end;
+  thus Rr.V [= M.V by HX,RA;
+end;

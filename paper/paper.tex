@@ -1,0 +1,686 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{fancyvrb}
+\usepackage{hyperref}
+
+\newtheorem{definition}{Definition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{remark}{Remark}
+
+\newcommand{\Ob}{\mathcal{O}}
+\newcommand{\Frm}{\operatorname{Frm}}
+\newcommand{\RealFn}{\texttt{RealFn}}
+\DefineVerbatimEnvironment{mizcode}{Verbatim}{fontsize=\scriptsize}
+
+\title{A Mizar Formalization of the Ring of\\
+Pointfree Continuous Real Functions on a Frame}
+\author{Ali Akbar Estaji\thanks{Corresponding author.} \and Mostafa Estaji \\
+Faculty of Mathematics and Computer Science \\ Hakim Sabzevari University \\
+Sabzevar, Razavi Khorasan Province \\ Postal Code: 9617976487 \\ Iran}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+For a frame $L$, the pointfree ring of continuous real functions is
+$C(L)=\Frm(\Ob(\mathbb R),L)$, the set of frame homomorphisms from the
+frame of open subsets of the real line into $L$.  We report a formalization
+in the Mizar system showing that, for every complete frame $L$, this set is
+closed under an addition and a multiplication defined by
+least-upper-bound formulas, and that these operations, with a zero, a unit
+and negation, satisfy all axioms of a commutative ring with unit; the
+result is packaged as a commutative \texttt{Ring} of the Mizar Mathematical
+Library.  We then relate this ring to the classical $C(X)$: for every
+topological space $X$, every frame homomorphism $\Ob(\mathbb R)\to\Ob(X)$ is
+the inverse image of a continuous map $X\to\mathbb R$ (surjectivity, proved
+without compactness), the assignment is injective, and the pointfree
+operations correspond to pointwise addition and multiplication.  The
+development consists of 70 Mizar articles (19{,}057 lines, 193 top-level
+theorems), all accepted by the Mizar verifier (version 8.1.15) with empty
+error files.  It does not use the isomorphism
+$\Ob(\mathbb R)\oplus\Ob(\mathbb R)\cong\Ob(\mathbb R^2)$; the key tools are
+a compactness (tube lemma) argument for bi-closed subsets of a product of
+two frames and, for distributivity, a three-fold covering argument.  We
+describe the architecture, the main proof ideas and the Mizar-specific
+lessons, and we state what is not formalized: the equivalence with the
+coproduct description of the operations, the embedding of $\mathbb R$ as a
+ring homomorphism into the \texttt{Ring} structure, and a ring structure on
+$C(X)$ itself.
+
+\medskip
+\noindent
+MSC: 06D22 03B35 54C40 68V20 \quad
+Keywords: Mizar; formalized mathematics; frame; locale; pointfree topology;
+ring of continuous functions
+\end{abstract}
+
+\section{Introduction}
+
+Pointfree topology replaces a topological space $X$ by its frame of open
+sets $\Ob(X)$ and continuous maps by frame homomorphisms.  In this setting
+the ring $C(X)$ of continuous real functions has a lattice-theoretic
+counterpart, due to Banaschewski \cite{Banaschewski}: for a frame $L$,
+\[
+C(L)=\Frm\bigl(\Ob(\mathbb R),L\bigr),
+\]
+and when $L=\Ob(X)$ this recovers the classical ring $C(X)$ of continuous
+real functions (the identification rests on the sobriety of $\mathbb R$
+\cite{Johnstone}; see Section~\ref{sec:sur} for the formal version).
+The ring structure is usually obtained from the universal property of the
+coproduct of frames \cite{PicadoPultr,BallWW}.  The verification of the
+ring axioms is mathematically routine on paper once one has the
+isomorphism $\Ob(\mathbb R)\oplus\Ob(\mathbb R)\cong\Ob(\mathbb R^2)$, but
+that isomorphism is itself a nontrivial theorem about locale products and
+is not available in the Mizar Mathematical Library (MML).
+
+This paper reports a machine-checked proof, in Mizar \cite{Mizar}, of the
+ring axioms for $C(L)$ that does not rely on it.  The main idea is to
+define the operations directly by suprema,
+\begin{equation}\label{eq:lub}
+(f\ast g)(V)\;=\;\bigvee\bigl\{\,f(A)\wedge g(B)\;:\;
+A,B\in\Ob(\mathbb R),\ a\ast b\in V\ \text{for all } a\in A,\ b\in B\,\bigr\},
+\qquad \ast\in\{+,\cdot\},
+\end{equation}
+and to prove, by a compactness argument that works for \emph{any}
+continuous binary operation, that the right-hand side is again a frame
+homomorphism.
+
+\paragraph{Contributions.}
+\begin{enumerate}
+\item A complete Mizar proof (70 articles) that $\RealFn L$ is closed under
+  the operations \eqref{eq:lub}, and that for a complete frame $L$ these
+  satisfy the axioms of a commutative unital ring (Theorem~\ref{thm:main}).
+\item A reusable development of the coproduct $L\oplus M$ of complete
+  lattices as bi-closed subsets, including the existence part of its
+  universal property when the target is a frame, and a tube lemma and
+  local-to-global principle for bi-closed subsets of
+  $\Ob(\mathbb R)\times\Ob(\mathbb R)$.
+\item A proof of distributivity via a three-fold covering argument and a
+  uniform ``small ball'' estimate, which we found to be the technically
+  hardest step.
+\item A formal identification with the classical ring: surjectivity of
+  $C(X)\to\RealFn(\Ob X)$ by a short argument that uses only complete
+  primeness, injectivity, and the agreement of the pointfree operations
+  with pointwise addition and multiplication, together with a single
+  theorem about the MML \texttt{Ring} (Sections~\ref{sec:sur},
+  \ref{sec:iso}).
+\item An account of the formalization effort, of the Mizar-specific
+  lessons and of the present limits (Sections~\ref{sec:lessons},
+  \ref{sec:limits}).
+\end{enumerate}
+
+\paragraph{Related work.}
+Frames are available in other proof assistants---for example, the Lean
+library \texttt{mathlib} has a class \texttt{Order.Frame} and categories
+\texttt{Frm} and \texttt{Locale}---and the MML contains a substantial
+lattice theory, including complete lattices, which we use \cite{MizarSurvey,MizarNutshell}.  We are not aware of a verified
+construction of $C(L)$ in Mizar; the authors have not carried out a
+systematic survey of all proof assistants and make no priority claim.
+On the mathematical side, our operations are the ones used in the
+pointfree literature \cite{Banaschewski,BallWW,PicadoPultr}; the novelty is
+the formal route to their properties, not the operations themselves.
+
+\paragraph{Availability.}
+All articles, the vocabulary files and the build instructions are
+included in the accompanying package (Section~\ref{sec:repro}).
+
+\section{Mathematical background}\label{sec:math}
+
+A \emph{frame} is a complete lattice $L$ in which
+$a\wedge\bigvee S=\bigvee\{a\wedge s: s\in S\}$ for all $a\in L$,
+$S\subseteq L$.  A \emph{frame homomorphism} $h:L\to M$ preserves arbitrary
+joins, binary meets and the top element.  $\Ob(X)$ denotes the frame of
+open sets of a topological space $X$, and $\Frm(L,M)$ the set of frame
+homomorphisms.  For a continuous map $\varphi:X\to Y$ the inverse image
+$\varphi^{-1}:\Ob(Y)\to\Ob(X)$ is a frame homomorphism.
+
+\begin{definition}
+$C(L)=\Frm(\Ob(\mathbb R),L)$.
+\end{definition}
+
+For $f,g\in C(L)$ and $V\in\Ob(\mathbb R)$ we define $(f+g)(V)$ and
+$(f\cdot g)(V)$ by \eqref{eq:lub}.  The zero $\bar 0$ and the unit
+$\bar 1$ are given by $\bar r(V)=\top$ if $r\in V$ and $\bot$ otherwise
+(for $r=0,1$), and $(-f)(V)=f(-V)$.
+
+\begin{remark}\label{rem:coprod}
+In the usual treatment $f+g$ is $\langle f,g\rangle\circ\theta^{-1}\circ a^*$
+with $a(x,y)=x+y$, where $\langle f,g\rangle$ is induced on the coproduct
+$\Ob(\mathbb R)\oplus\Ob(\mathbb R)$ and $\theta$ is the isomorphism with
+$\Ob(\mathbb R^2)$; unwinding it gives \eqref{eq:lub}.  We take
+\eqref{eq:lub} as the \emph{definition}.  The agreement of the two
+descriptions is a mathematical fact that we do not formalize here.
+\end{remark}
+
+The mathematical content of the main theorem is therefore:
+
+\begin{theorem}[Main theorem, as formalized]\label{thm:main}
+Let $L$ be a complete frame.  Then $C(L)$ is closed under $+$ and
+$\cdot$ as defined by \eqref{eq:lub}; $\bar 0$ and $\bar 1$ belong to
+$C(L)$ and are neutral for $+$ and $\cdot$; every $f$ has an additive
+inverse in $C(L)$; and $+$, $\cdot$ are commutative and associative and
+$\cdot$ distributes over $+$ (on both sides).
+\end{theorem}
+
+\section{Architecture of the development}\label{sec:arch}
+
+The development has nine layers.  Each article imports only earlier ones;
+the dependency order is the one shown in Table~\ref{tab:layers}.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lrrrp{7.2cm}}
+Layer & Articles & Lines & Thms & Content\\\hline
+Foundations & 10 & 1484 & 22 & frames, homomorphisms, $\Ob(X)$,
+ inverse images, $\RealFn L$\\
+Coproduct & 7 & 3852 & 34 & Moore families, bi-closed sets,
+ $L\oplus M$, universal property\\
+Addition & 15 & 4549 & 48 & Lebesgue lemma, compactness, \texttt{FPlus},
+ additive group axioms\\
+Multiplication & 15 & 4036 & 39 & continuity helpers, tube lemma,
+ \texttt{FMult}, commutative monoid axioms\\
+Distributivity & 7 & 1662 & 21 & covering lemma, small-ball lemma, both
+ inequalities\\
+Assembly & 2 & 638 & 2 & \texttt{FRMRING1}: the ring theorem;
+ \texttt{FRMRNG01}: the MML \texttt{Ring}\\
+Constants & 4 & 725 & 4 & \texttt{FRMCNS01--04}: constant maps $\bar r$,
+ compatibility with $+,\cdot$, injectivity\\
+Surjectivity & 4 & 882 & 14 & \texttt{FRMSUR01--04}: every
+ $h:\Ob(\mathbb R)\to\Ob(X)$ is $f^{-1}$, $f$ continuous\\
+Isomorphism & 6 & 1229 & 9 & \texttt{FRMISO01--06}: $\Ob(X)$ is a frame;
+ pointwise $+,\cdot$ agree with \texttt{FPlus}, \texttt{FMult}; the final
+ theorem on the \texttt{Ring}\\\hline
+Total & 70 & 19057 & 193 &
+\end{tabular}
+\caption{Layers of the development.  ``Thms'' counts top-level
+\texttt{theorem} items.  A per-article table is in the appendix.}
+\label{tab:layers}
+\end{table}
+
+\subsection*{Foundations}
+
+\paragraph{Homomorphisms.}
+The MML has complete lattices but no notion of frame homomorphism.  We
+define, in \texttt{FRMHOM01}, a predicate on functions between complete
+lattices:
+\begin{mizcode}
+pred h is_SupInf_preserving means
+  (for X being Subset of L, a being Element of L st
+     X is_less_than a &
+     (for r being Element of L st X is_less_than r holds a [= r)
+   holds (h.:X) is_less_than (h.a) &
+     (for s being Element of M st (h.:X) is_less_than s holds (h.a) [= s)) &
+  (for a, b being Element of L holds h.(a "/\" b) = (h.a) "/\" (h.b)) &
+  (for a being Element of L st (for r being Element of L holds r [= a)
+   holds for s being Element of M holds s [= (h.a));
+\end{mizcode}
+The first clause says that $h$ sends every supremum of a subset $X$ (also
+the empty one) to a supremum of $h[X]$; the other two say that $h$
+preserves binary meets and the top element.  This is a deliberate design
+choice: instead of the functor $\bigvee X$ we state everything with the
+relations \texttt{is\_less\_than} and \texttt{[=}, which keeps the proofs
+free of the functor-existence side conditions.  The same style is used for
+all suprema below, including in \eqref{eq:lub}.
+
+\paragraph{Frames and open sets.}
+\texttt{FRMFRM01} proves that identities and composites of such maps are
+again of this kind and that they are monotone, and defines the attribute
+\texttt{frame} directly in the style of \eqref{eq:lub}: meets with a fixed
+element distribute over every supremum, expressed with
+\texttt{is\_less\_than}.  \texttt{FRMOPEN1} builds the lattice
+\texttt{OpenLatt T} of open sets of a topological space (union and
+intersection, order by inclusion) and shows it is complete and
+\texttt{\textbackslash/-distributive}; that it satisfies our attribute
+\texttt{frame} is proved separately in \texttt{FRMISO01}.
+\texttt{FRMINV01/02} show that inverse images of continuous maps are
+homomorphisms.
+
+\paragraph{The set $\RealFn L$.}
+\texttt{FRMCFN01} defines
+\begin{mizcode}
+func RealFn L -> set equals
+  { h where h is Function of the carrier of OpenLatt R^1,
+      the carrier of L : h is_SupInf_preserving };
+\end{mizcode}
+and proves that every continuous $X\to\mathbb R$ gives an element of
+$\RealFn(\texttt{OpenLatt}\,X)$; \texttt{FRMCFN02} proves that this
+assignment is injective, and \texttt{FRMSUR01--04} prove that it is
+surjective (Section~\ref{sec:sur}).
+
+\section{The coproduct as a lattice of bi-closed sets}\label{sec:cop}
+
+For complete lattices $L,M$ a subset $U\subseteq L\times M$ is
+\emph{bi-closed} if it is a lower set and is closed under suprema in each
+coordinate separately (\texttt{FRMCOP01}):
+\begin{mizcode}
+pred U is_BiClosed_wrt L,M means
+  (for a, a9 ..., b, b9 ... st [a,b] in U & a9 [= a & b9 [= b
+     holds [a9,b9] in U) &
+  (for b, X, a st X is_less_than a & (a is the least upper bound) &
+     (for x in X holds [x,b] in U) holds [a,b] in U) &
+  (for a, Y, b st (b is the lub of Y) & (for y in Y holds [a,y] in U)
+     holds [a,b] in U);
+\end{mizcode}
+(abbreviated here).  Bi-closed sets form a Moore family, hence a complete
+lattice \texttt{Cop(L,M)} with intersection as meet (\texttt{FRMMOOR1}
+develops Moore families and their complete lattices in the generality
+needed).  \texttt{FRMCOP02/03} show that the two injections are
+homomorphisms, \texttt{FRMCOP04} that $L\oplus M$ is a frame when $L,M$
+are, and \texttt{FRMCOP05/06} prove the existence half of the universal
+property:
+
+\begin{theorem}[\texttt{FRMCOP06:8}]\label{thm:univ}
+Let $L,M$ be complete lattices, $N$ a frame and $f:L\to N$, $g:M\to N$
+homomorphisms.  Then there is a homomorphism $h:L\oplus M\to N$ with
+$h\circ i=f$ and $h\circ j=g$, namely
+$h(U)=\bigvee\{f(x)\wedge g(y):(x,y)\in U\}$.
+\end{theorem}
+
+This theorem is the engine for everything that follows: every sum or
+product of two elements of $\RealFn L$ is obtained from it applied to
+the map $t:\Ob(\mathbb R)\to\Ob(\mathbb R)\oplus\Ob(\mathbb R)$,
+$t(V)=\{(A,B):A\ast B\subseteq V\}$, composed with $h$.  Uniqueness in the
+universal property is not formalized, and is not needed for what follows.
+
+\section{Addition}\label{sec:add}
+
+Let $t(V)=\{(A,B):\forall a\in A,b\in B,\ a+b\in V\}$.  The substantial
+claim is that $t$ is a frame homomorphism into $\Ob(\mathbb R)\oplus
+\Ob(\mathbb R)$.  That $t(V)$ is bi-closed, and that $t$ preserves binary
+meets and the top element, is a direct check (\texttt{FRMADD01}).  The
+difficult part is preservation of arbitrary joins:
+$t(\bigcup V_i)$ must be the least bi-closed set containing every $t(V_i)$.
+Given $(A,B)\in t(\bigcup_i V_i)$ one must show $(A,B)$ lies below the join
+of the $t(V_i)$, and this uses compactness of intervals of the real line
+in the following form (\texttt{FRMLEB01}, \texttt{FRMADD02--04}).
+
+\paragraph{Lebesgue lemma} (\texttt{FRMLEB01}).  If an open cover of
+$[a,b]$ is given, there is $d>0$ such that every subinterval of length
+$<d$ lies in one member of the cover.  It is proved directly in Mizar.
+
+\paragraph{Local to global.}  A bi-closed set $S$ containing, for every
+pair of points $(s,u)\in A\times B$, a pair of opens $(P,Q)$ around $s$ and
+$u$ with $(P,Q)\in S$, contains $(A,B)$.  This is proved first for balls
+(the \emph{tube lemma}, \texttt{FRMBOX01}) by a Lebesgue-number argument
+in one variable at a time, and then for arbitrary $A,B$
+(\texttt{FRMBOX02}).
+
+With these, \texttt{FRMADD04} shows that $t$ preserves joins; then
+\texttt{FRMADD05} obtains from Theorem~\ref{thm:univ} the existence of
+$s\in\RealFn L$ satisfying the lub property \eqref{eq:lub}.  The
+Mizar functor
+\begin{mizcode}
+func FPlus(L,f,g) -> Function of the carrier of OpenLatt R^1,
+  the carrier of L means
+  (L is frame & f is_SupInf_preserving & g is_SupInf_preserving implies
+    (it is_SupInf_preserving & <lub property for A+B in V>)) &
+  (not (...) implies it = f);
+\end{mizcode}
+(\texttt{FRMADD06}) is \emph{total}: Mizar requires every functor to be
+defined on all arguments of its type, so in the degenerate case the
+definition returns $f$.  Uniqueness in the \texttt{means} clause is
+antisymmetry of the order.  The remaining articles prove commutativity
+(\texttt{FRMADD07}), associativity (\texttt{FRMADD08--10}, via a
+triple-lub formula and the fact that $A+B$ is open), the zero and its
+neutrality (\texttt{FRMADD11/12}) and the additive inverse
+(\texttt{FRMADD13/14}, using that $V\mapsto -V$ is a frame
+automorphism of $\Ob(\mathbb R)$).
+
+\section{Multiplication}\label{sec:mul}
+
+The multiplication $x\mapsto xy$ is continuous but not uniformly so, and
+the corresponding $t(V)=\{(A,B):AB\subseteq V\}$ needs a more careful
+argument.  The general principle is isolated in \texttt{FRMBOX02}:
+
+\begin{theorem}[\texttt{FRMBOX02}, key lemma, informal]
+Let $\varphi:\mathbb R^2\to\mathbb R$ be continuous and let $S$ be a bi-closed
+subset of $\Ob(\mathbb R)\times\Ob(\mathbb R)$.  If $(A,B)\in S$ for all
+$(A,B)$ with $\varphi[A\times B]\subseteq x$, for every $x$ in a set $X$
+of opens, then the same holds for every $x$ in the join of $X$.
+\end{theorem}
+
+For multiplication the $\delta$ is produced from the estimate
+(in \texttt{FRMMUL02}):
+$|s_0u_0-su|\le\delta(|u_0|+|s_0|+1)$ whenever $\delta\le1$ and
+$|s_0-s|,|u_0-u|<\delta$.  The sequence of articles then mirrors addition:
+existence (\texttt{FRMMUL03}), the functor \texttt{FMult}
+(\texttt{FRMMUL04}), commutativity, openness of $A\cdot B$, the triple
+formulas, associativity and the unit (\texttt{FRMMUL05--11}).  The
+continuity helpers (\texttt{FRMADD15/16}) prove, in $\varepsilon$--$\delta$
+form, that $x\mapsto x^2$ and $x\mapsto cx$ pull back open sets to open
+sets, because Mizar's library results on continuity of real functions are
+stated for subsets of $\mathbb R$ in a form that is awkward to apply to
+the type \texttt{R\^{}1}.
+
+\section{Distributivity}\label{sec:dst}
+
+\begin{theorem}[\texttt{FRMDST07:1}]
+For a complete frame $L$ and $f,g,h\in\RealFn L$:
+\begin{mizcode}
+FMult(L,f,FPlus(L,g,h)) = FPlus(L,FMult(L,f,g),FMult(L,f,h))
+\end{mizcode}
+\end{theorem}
+
+Both sides are determined by lub formulas, so the equality splits into two
+inequalities.
+
+\paragraph{The easy inequality}
+(\texttt{FRMDST06}).  That the right-hand side lies below the left-hand
+side is obtained from the lub properties of \texttt{FPlus} and
+\texttt{FMult}: each generating term $f(A_1)\wedge g(B)$ and
+$f(A_2)\wedge h(C)$ of the right-hand side is bounded by a generating term
+of the left-hand side, using the open set $A_1\cap A_2$ and monotonicity.
+
+\paragraph{The hard inequality}
+(\texttt{FRMDST05}).  The left-hand side is a join over triples of opens
+$(A,B,C)$ whose three variables must be handled simultaneously, and one has
+to show that each generating term lies below the right-hand side.  This
+needs a covering argument in \emph{three} variables.  Each variable is
+treated by the same one-variable covering lemma (\texttt{FRMDST03}), stated
+on an arbitrary frame.  \texttt{FRMDST04} applies it three times, once for
+each of the variables.  The real-analysis input that makes each step
+legitimate is the \emph{small-ball lemma} (\texttt{FRMDST02}):
+
+\begin{lemma}
+If $a_0c_0+a_0d_0\in V$ with $V$ open and $c_0,d_0$ lie in compact
+intervals, then there is $\delta>0$ such that $ac+a'd\in V$ whenever
+$|a-a_0|,|a'-a_0|<\delta$, $c\in[c_1,c_2]$, $d\in[d_1,d_2]$.
+\end{lemma}
+
+The proof applies the tube lemma to the function
+$(s,u)\mapsto a_0s+u$.  \texttt{FRMDST04} proves the core inequality under an
+abstract hypothesis, and \texttt{FRMDST05} discharges that hypothesis from
+the lub properties of \texttt{FMult} and \texttt{FPlus}.  Right distributivity follows from left distributivity
+and commutativity (see \texttt{FRMRING1}).
+
+\section{The main theorem in Mizar}
+
+\texttt{FRMRING1} assembles all of the above.  Its statement is
+(abridged; the full text is the single theorem \texttt{Th1}):
+\begin{mizcode}
+theorem Th1:
+  for L being complete Lattice st L is frame holds
+  (for f, g being Function of the carrier of OpenLatt R^1, the carrier of L
+   st f is_SupInf_preserving & g is_SupInf_preserving
+   holds FPlus(L,f,g) is_SupInf_preserving &
+         FMult(L,f,g) is_SupInf_preserving) &
+  (ex z, o being Function of ... st
+    z is_SupInf_preserving & o is_SupInf_preserving &
+    <z and o have the lub properties of the constants 0 and 1> &
+    for f being Function of ... st f is_SupInf_preserving holds
+      FPlus(L,z,f) = f & FPlus(L,f,z) = f &
+      FMult(L,o,f) = f & FMult(L,f,o) = f &
+      ex n being Function of ... st
+        n is_SupInf_preserving & FPlus(L,f,n) = z & FPlus(L,n,f) = z) &
+  <commutativity, associativity of FPlus and FMult> &
+  <FMult(L,f,FPlus(L,g,h)) = FPlus(L,FMult(L,f,g),FMult(L,f,h))> &
+  <FMult(L,FPlus(L,f,g),h) = FPlus(L,FMult(L,f,h),FMult(L,g,h))>
+\end{mizcode}
+This is exactly Theorem~\ref{thm:main}.  Its proof assembles the previous articles; the
+only step needing care is right distributivity, where one first records
+that \texttt{FPlus(L,f,g)} and the other intermediate functions are
+frame homomorphisms, so that commutativity and left distributivity apply.
+
+\paragraph{The MML \texttt{Ring}.}
+\texttt{FRMRNG01} turns Theorem~\ref{thm:main} into a statement about the
+library notion of ring:
+\begin{mizcode}
+theorem Th1:
+  for L being complete Lattice st L is frame
+  ex R being strict doubleLoopStr st
+    R is Ring & R is commutative &
+    the carrier of R = RealFn L &
+    for x, y being Element of R,
+        f, g being Function of the carrier of OpenLatt R^1,
+          the carrier of L
+    st f = x & g = y & f is_SupInf_preserving & g is_SupInf_preserving
+    holds x + y = FPlus(L,f,g) & x * y = FMult(L,f,g)
+\end{mizcode}
+The structure is built from \texttt{RealFn L} with the binary operations
+obtained from \texttt{FPlus} and \texttt{FMult} by the existence scheme
+\texttt{BINOP\_1:sch 3};
+each attribute of \texttt{Ring} (\texttt{Abelian}, \texttt{add-associative},
+\texttt{right\_zeroed}, \texttt{right\_complementable},
+\texttt{associative}, \texttt{well-unital}, \texttt{distributive}) is
+discharged from \texttt{FRMRING1}.  A technical point worth recording is
+that in this version of the MML the symbol \texttt{Ring} lives in the
+vocabulary \texttt{FUNCSDOM}, which must be listed explicitly.
+
+\section{Surjectivity}\label{sec:sur}
+
+Let $h:\Ob(\mathbb R)\to\Ob(X)$ preserve arbitrary joins and finite meets.
+No compactness is needed.  Fix $x\in X$.  Since $h$ preserves joins, if
+$U=\bigcup\mathcal F$ and $x\in h(U)$ then $x\in h(V)$ for some
+$V\in\mathcal F$ (\texttt{FRMSUR01}); also $h(\emptyset)=\emptyset$,
+$h(\mathbb R)=X$ and $h(A\cap B)=h(A)\cap h(B)$.  If every real $r$ had an
+open $V\ni r$ with $x\notin h(V)$, the family of all such $V$ would have
+join $\mathbb R$ and $x\in h(\mathbb R)$ would contradict complete
+primeness; so some $r$ has $x\in h(V)$ for all open $V\ni r$
+(\texttt{FRMSUR02}).  If $x\in h(U)$ but $r\notin U$, the open sets
+$I\cap U$ with $I$ disjoint from a neighbourhood $J$ of $r$ cover $U$, so
+$x\in h(I\cap U)\subseteq h(I)$ for some such $I$, whence
+$x\in h(I)\cap h(J)=h(\emptyset)=\emptyset$, a contradiction.  Thus
+$x\in h(U)\iff r\in U$, and $r$ is unique (\texttt{FRMSUR03}).  Defining
+$f(x)=r$ via the scheme \texttt{FUNCT\_2:sch 1} gives $f^{-1}(U)=h(U)$,
+hence $f$ is continuous (\texttt{FRMSUR04}, Th.~1), and
+$g\in\RealFn(\Ob X)$ iff $g=f^{-1}$ for a continuous $f$ (Th.~3).
+
+\section{Agreement with the pointwise operations}\label{sec:iso}
+
+For continuous $p,q:X\to\mathbb R$ let $F,G$ be their inverse-image maps
+$U\mapsto p^{-1}(U)$, $U\mapsto q^{-1}(U)$.  \texttt{FRMISO01} shows that
+$\Ob(X)$ is a frame (via the covering lemma of \texttt{FRMSUR01}), so
+\texttt{FPlus} and \texttt{FMult} have their characterizing property.
+\texttt{FRMISO02} proves $\mathrm{FPlus}(F,G)(V)=(p+q)^{-1}(V)$: the join
+in \eqref{eq:lub} is evaluated in $\Ob(X)$ by the covering lemma, and
+the converse inclusion chooses balls of radius $e$ with $4e<\rho$ around
+$p(x),q(x)$.  \texttt{FRMISO03} does the same for products using the
+estimate of \texttt{FRMMUL02}.  \texttt{FRMISO04} constructs $p+q$ and
+$p\cdot q$ as functions $X\to\mathbb R$ and shows they are continuous:
+the preimage of an open set equals a value of \texttt{FPlus} (resp.\
+\texttt{FMult}), hence is open.  \texttt{FRMISO05} collects the result:
+the inverse-image maps of $p,q,p+q,p\cdot q$ lie in $\RealFn(\Ob X)$ and
+$\mathrm{FPlus}(F,G)$, $\mathrm{FMult}(F,G)$ are those of $p+q$, $p\cdot q$.
+Together with \texttt{FRMSUR04} (every element of $\RealFn(\Ob X)$ is such a
+map), \texttt{FRMCFN02} (injectivity) and \texttt{FRMRNG01} (the operations
+of the \texttt{Ring} are \texttt{FPlus}, \texttt{FMult}) this identifies
+$C(X)$, with pointwise operations, with the ring $\RealFn(\Ob X)$;
+\texttt{FRMISO06} states this as a single theorem about the \texttt{Ring}
+of \texttt{FRMRNG01}.
+
+\section{Mizar-specific lessons}\label{sec:lessons}
+
+We record some points that cost us the most time and that may help other
+formalizers.
+
+\begin{enumerate}
+\item \textbf{Suprema as relations, not as functors.}  Formulating suprema
+  with the relations \texttt{is\_less\_than} and \texttt{[=} avoided
+  existence side-conditions on $\bigvee$ and made the main notions
+  (\texttt{is\_SupInf\_preserving}, \texttt{FPlus}) first-order.
+\item \textbf{Total functors.}  \texttt{FPlus} and \texttt{FMult} are total,
+  with a default value outside the intended domain; every theorem about
+  them carries the hypotheses \texttt{L is frame}, \texttt{f is\_SupInf\_preserving}, \dots.
+\item \textbf{Theorem numbering.}  A reference \texttt{ART:n} refers to the
+  $n$th theorem \emph{in order of appearance} in the article, not to the
+  label \texttt{Thn}.  Mixing these up was our most common source of
+  confusing errors.
+\item \textbf{No linear arithmetic.}  The checker does not combine linear
+  inequalities.  Every estimate of the form $|x|\le a+b$ was proved with
+  explicit lemmas from \texttt{XREAL\_1}, \texttt{XXREAL\_0} and
+  \texttt{ABSVALUE}; the helper articles \texttt{FRMADD02} and
+  \texttt{FRMDST02} are essentially libraries of such lemmas.
+\item \textbf{Export discipline.}  An article that was verified but not
+  exported produces error 806 in every article importing it.  We now
+  treat ``verify, \texttt{makeenv}, \texttt{verifier}, \texttt{exporter},
+  \texttt{transfer}'' as one atomic step and give it as a build script.
+\item \textbf{Conjunctions in theorem references.}  A theorem whose
+  conclusion is \texttt{A \& B} cannot be used where only \texttt{A}
+  is needed without first naming the conjunct; we systematically label the
+  conjuncts.
+\item \textbf{Order of the \texttt{environ} lists matters.}  Combining the
+  environment of \texttt{FRMRNG01} (which starts from the lists of the MML
+  article \texttt{ring\_1}) with topological material made the attribute
+  \texttt{continuous} inapplicable (error 106), although every symbol was
+  imported.  Putting the lists of the topological articles first and
+  appending the ring-related ones fixed it, whereas moving only the
+  topological notations and constructors to the end did not.  We found this
+  with three small probe files differing only in list order.
+\end{enumerate}
+
+\section{Limitations and future work}\label{sec:limits}
+
+The following are \emph{not} part of the verified development.
+\begin{enumerate}
+\item \textbf{The \texttt{Ring} structure is an existence theorem.}
+  \texttt{FRMRNG01} proves that a \texttt{doubleLoopStr} on $\RealFn L$ with
+  the operations \texttt{FPlus}, \texttt{FMult} and the constants $\bar0,\bar1$
+  is a commutative \texttt{Ring} of the MML.  We have not introduced a named
+  functor for this structure, so it is obtained by \texttt{consider} from the
+  theorem; no ring homomorphisms (for instance from $\mathbb R$) or
+  further ring-theoretic developments have been built on it.
+\item \textbf{Agreement with the coproduct description.}
+  Remark~\ref{rem:coprod}.  That the operations \eqref{eq:lub} coincide with
+  $\langle f,g\rangle\circ\theta^{-1}\circ a^*$ is not formalized.
+\item \textbf{The embedding of $\mathbb R$ as a ring homomorphism.}
+  \texttt{FRMCNS01--04} formalize the constant functions $\bar r$ and their
+  properties at the level of functions: existence, $\bar r+\bar s=\overline{r+s}$,
+  $\bar r\cdot\bar s=\overline{rs}$ (as statements about \texttt{FPlus} and
+  \texttt{FMult}), and injectivity for non-trivial $L$.  They are stated
+  for arbitrary functions with the characteristic property of $\bar r$ and
+  are not yet assembled into a homomorphism $\mathbb R\to R$ into the
+  \texttt{Ring} structure of \texttt{FRMRNG01}, nor into a statement that the
+  image is a subring.
+\item \textbf{Comparison with $C(X)$.}  Injectivity of
+  $C(X)\to\RealFn(\Ob(X))$ is verified (\texttt{FRMCFN02}).  Surjectivity
+  is verified (\texttt{FRMSUR01--04}).  The pointfree operations are shown to agree with the pointwise ones
+  (\texttt{FRMISO01--05}), and \texttt{FRMISO06} states the final result: the
+  \texttt{Ring} of \texttt{FRMRNG01} has carrier $\RealFn(\Ob X)$, and for
+  continuous $p,q$ the inverse-image maps of $p$, $q$, $p+q$ and $p\cdot q$
+  satisfy the ring operations.  We do not construct a ring structure on
+  $C(X)$ itself, so the isomorphism is expressed through these
+  statements and \texttt{FRMSUR04}, \texttt{FRMCFN02}.
+\item \textbf{Uniqueness in the universal property} of the coproduct.
+\item \textbf{Scope.}  We work with $\Ob(\mathbb R)$, the frame of open
+  sets of the \emph{space} $\mathbb R$ (\texttt{OpenLatt R\^{}1}).  Banaschewski's original $C(L)$ uses the
+  frame $\mathcal L(\mathbb R)$ presented by generators and relations; the
+  two coincide for classical reasons, but our formalization does not
+  contain the presentation.
+\end{enumerate}
+The most natural next steps are a named functor for the ring and the
+homomorphism $\mathbb R\to C(L)$; neither requires new mathematics.
+
+\section{Reproducibility}\label{sec:repro}
+
+The development was checked with Mizar version 8.1.15 on Windows with the
+MML distributed with that version.  The package contains the 70 articles,
+the private vocabulary files in \texttt{dict/}, the file
+\texttt{ORDER.txt} giving a dependency order, and a script
+\texttt{build.bat} that processes the articles in that order (\texttt{makeenv},
+\texttt{verifier}, a check that the \texttt{.err} file is empty,
+\texttt{exporter}, \texttt{transfer}) and stops at the first failure.
+Instructions are in \texttt{README\_REPRODUCE.md}.  The script was generated
+from the import lists of the articles; the authors' own verification was
+carried out article by article in the same order of dependencies.  Running
+\texttt{build.bat} on all 69 articles (before \texttt{FRMISO06} was added), with Mizar 8.1.15 on Windows,
+terminated with the message ``All 69 articles verified and exported.''
+
+\section*{Acknowledgements and use of AI assistance}
+
+The Mizar texts and the \LaTeX{} source of this paper were drafted
+with the assistance of the AI system Claude (Anthropic) in an iterative
+loop: each article was produced by the assistant, run through the Mizar
+verifier by the authors, and corrected from the verifier's error output.
+The mathematical plan, the choice of statements and the final check of the
+results rest with the authors, who take responsibility for the content.
+Correctness of the formal development is guaranteed only by the Mizar
+verifier; the informal descriptions in this paper were not machine-checked.
+
+\begin{thebibliography}{9}
+\bibitem{Banaschewski}
+B.~Banaschewski,
+\textit{The real numbers in pointfree topology},
+Textos de Matem\'atica, S\'erie B, no.~12, Universidade de Coimbra, 1997.
+
+\bibitem{BallWW}
+R.~N. Ball and J.~Walters-Wayland,
+\textit{$C$- and $C^*$-quotients in pointfree topology},
+Dissertationes Mathematicae 412 (2002).
+
+\bibitem{PicadoPultr}
+J.~Picado and A.~Pultr,
+\textit{Frames and Locales: Topology without Points},
+Birkh\"auser, 2012.
+
+\bibitem{Johnstone}
+P.~T. Johnstone,
+\textit{Stone Spaces},
+Cambridge University Press, 1982.
+
+\bibitem{Mizar}
+G.~Bancerek, C.~Byli\'nski, A.~Grabowski, A.~Korni{\l}owicz, R.~Matuszewski,
+A.~Naumowicz, K.~Pak, J.~Urban,
+Mizar: State-of-the-art and beyond,
+in \textit{Intelligent Computer Mathematics}, LNCS 9150, 2015, 261--279.
+\bibitem{MizarNutshell}
+A.~Grabowski, A.~Korni{\l}owicz, A.~Naumowicz,
+Mizar in a nutshell,
+\textit{Journal of Formalized Reasoning} 3(2) (2010), 153--245.
+
+\bibitem{MizarSurvey}
+A.~Grabowski, A.~Korni{\l}owicz, A.~Naumowicz,
+Four decades of Mizar,
+\textit{Journal of Automated Reasoning} 55(3) (2015), 191--198.
+\end{thebibliography}
+
+\appendix
+\section{Articles in dependency order}\label{app:articles}
+
+{\small
+\begin{center}
+\begin{tabular}{p{3.6cm}p{9.8cm}}
+\texttt{REALSEPD}, \texttt{FRMREAL1} & separation of two distinct reals by an open interval/ball\\
+\texttt{FRMHOM01} & the predicate \texttt{is\_SupInf\_preserving}\\
+\texttt{FRMFRM01} & frames; identity, composition, monotonicity\\
+\texttt{FRMOPEN1}, \texttt{FRMREAL2} & the frame \texttt{OpenLatt T}; \texttt{OpenLatt R\^{}1}\\
+\texttt{FRMINV01/02} & inverse images are frame homomorphisms\\
+\texttt{FRMCFN01/02} & \texttt{RealFn L}; $C(X)\to\RealFn(\Ob X)$ and its injectivity\\
+\texttt{FRMMOOR1} & Moore families and their complete lattices\\
+\texttt{FRMCOP01--06} & bi-closed sets, $L\oplus M$, injections, frame property, universal property (existence)\\
+\texttt{FRMLEB01} & Lebesgue lemma for a compact interval\\
+\texttt{FRMADD01--04} & $t(V)$ bi-closed; compactness; $t$ preserves joins\\
+\texttt{FRMADD05--07} & existence, functor \texttt{FPlus}, commutativity\\
+\texttt{FRMADD08--10} & $A+B$ open; triple formulas; associativity\\
+\texttt{FRMADD11--14} & zero; neutrality; negation; additive inverse\\
+\texttt{FRMADD15/16} & $\varepsilon$--$\delta$ continuity of $x^2$, $cx$\\
+\texttt{FRMBOX01/02} & tube lemma; local-to-global for bi-closed sets\\
+\texttt{FRMMUL01/02} & $t$ for multiplication preserves meets, top, joins\\
+\texttt{FRMMUL03--05} & existence, \texttt{FMult}, commutativity\\
+\texttt{FRMMUL06--08} & $A\cdot B$ open; triple formulas; associativity\\
+\texttt{FRMMUL09--11} & unit and its neutrality\\
+\texttt{FRMDST01/02} & bi-closed sets of arbitrary $\varphi$; margin and small-ball lemmas\\
+\texttt{FRMDST03/04} & one-variable covering lemma; three-fold covering core\\
+\texttt{FRMDST05--07} & both inequalities; distributivity\\
+\texttt{FRMRING1} & the ring axioms\\
+\texttt{FRMRNG01} & a commutative MML \texttt{Ring} on $\RealFn L$\\
+\texttt{FRMCNS01} & constant frame homomorphisms $\bar r:\Ob(\mathbb R)\to L$\\
+\texttt{FRMCNS02/03} & $\bar r+\bar s=\overline{r+s}$, $\bar r\cdot\bar s=\overline{rs}$\\
+\texttt{FRMCNS04} & injectivity of $r\mapsto\bar r$ for non-trivial $L$\\
+\texttt{FRMSUR01} & complete primeness of $h$, $h(\emptyset)=\emptyset$, $h(A\cap B)=h(A)\cap h(B)$\\
+\texttt{FRMSUR02} & for $x\in X$ there is $r$ with $x\in h(V)$ for all open $V\ni r$\\
+\texttt{FRMSUR03} & $x\in h(U)\iff r\in U$; uniqueness of $r$\\
+\texttt{FRMSUR04} & $f(x)=r$ is continuous and $h=f^{-1}$; $\RealFn(\Ob X)=\{f^{-1}\}$\\
+\texttt{FRMISO01} & $\Ob(T)$ is a frame\\
+\texttt{FRMISO02/03} & $\mathrm{FPlus}/\mathrm{FMult}$ of inverse-image maps $=$ preimage of pointwise sum/product\\
+\texttt{FRMISO04} & pointwise sum and product of continuous maps exist and are continuous\\
+\texttt{FRMISO05} & the pointfree operations are the pointwise ones on $C(X)$\\
+\texttt{FRMISO06} & the \texttt{Ring} on $\RealFn(\Ob X)$ realises the pointwise operations\\
+\end{tabular}
+\end{center}}
+
+\end{document}

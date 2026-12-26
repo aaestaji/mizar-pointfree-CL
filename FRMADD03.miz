@@ -1,0 +1,374 @@
+::  FRMADD03 - Compactness step: a product of two small intervals lies in
+::  a bi-closed set once all small boxes inside a member of a cover do.
+::
+::  Imports FRMADD02, FRMLEB01 (theorems only).
+
+environ
+
+ vocabularies NUMBERS, REAL_1, XBOOLE_0, PRE_TOPC, SETFAM_1, STRUCT_0,
+      TARSKI, SUBSET_1, RCOMP_1, RELAT_1, CONNSP_2, TOPS_1, FUNCT_1,
+      ORDINAL2, METRIC_1, CARD_1, XXREAL_0, ARYTM_3, REALSET1, ZFMISC_1,
+      XXREAL_1, COMPLEX1, ARYTM_1, PCOMPS_1, FINSET_1, BORSUK_1, TOPMETR,
+      MEMBERED, FUNCT_7, LATTICES, BINOP_1, EQREL_1, PBOOLE, FILTER_1,
+      ORDERS_1, RELAT_2, ORDERS_2, REWRITE1, FILTER_0, XBOOLEAN, LATTICE3,
+      FUNCOP_1, CARD_5, PARTFUN1, FUNCT_2, FRMMOOR1, FRMFRM01, FRMCOP01,
+      FRMOPEN1;
+ notations TARSKI, XBOOLE_0, ZFMISC_1, SUBSET_1, SETFAM_1, ORDINAL1,
+      NUMBERS, MEMBERED, XCMPLX_0, XREAL_0, REAL_1, NAT_1, DOMAIN_1,
+      RELAT_1, REALSET1, FUNCT_1, PARTFUN1, RELSET_1, XXREAL_0, FUNCT_2,
+      FINSET_1, BINOP_1, STRUCT_0, METRIC_1, PRE_TOPC, TOPS_1, TOPS_2,
+      COMPTS_1, PCOMPS_1, CONNSP_2, RCOMP_1, BORSUK_1, COMPLEX1, TOPMETR,
+      LATTICES, FILTER_0, LATTICE2, FILTER_1, RELAT_2, ORDERS_1, ORDERS_2,
+      LATTICE3, FRMMOOR1, FRMFRM01, FRMCOP01, FRMOPEN1;
+ constructors SETFAM_1, REAL_1, COMPLEX1, RCOMP_1, REALSET1, TOPS_1,
+      TOPS_2, COMPTS_1, BORSUK_1, FINSET_1, MEMBERED, XXREAL_2, PCOMPS_1,
+      BINOP_1, BINOP_2, VALUED_0, TOPMETR, TARSKI, XBOOLE_0, ZFMISC_1,
+      SUBSET_1, RELAT_1, FUNCT_1, DOMAIN_1, ORDERS_2, LATTICE2, FILTER_1,
+      RELSET_1, FILTER_0, PARTFUN1, FUNCT_2, STRUCT_0, LATTICES, PRE_TOPC,
+      LATTICE3, FRMMOOR1, FRMFRM01, FRMCOP01, FRMOPEN1;
+ registrations XBOOLE_0, SUBSET_1, RELSET_1, XREAL_0, MEMBERED, REALSET1,
+      STRUCT_0, PRE_TOPC, TOPS_1, METRIC_1, METRIC_3, PCOMPS_1, XXREAL_2,
+      BORSUK_1, BINOP_2, VALUED_0, TOPMETR, RELAT_1, FUNCT_1, PARTFUN1,
+      FUNCT_2, LATTICES, ORDERS_2, LATTICE2, RELAT_2, LATTICE3, FRMMOOR1,
+      FRMCOP01, FRMOPEN1;
+ requirements NUMERALS, REAL, BOOLE, SUBSET, ARITHM;
+ definitions PRE_TOPC, TARSKI, TOPS_2, MEMBERED, XBOOLE_0, LATTICES,
+      RELAT_1, RELAT_2, ORDERS_2, STRUCT_0, LATTICE3, FUNCT_1, FUNCT_2,
+      ZFMISC_1, SETFAM_1, PCOMPS_1, FRMMOOR1, FRMFRM01, FRMCOP01,
+      FRMOPEN1;
+ equalities STRUCT_0, BINOP_1, REALSET1, PCOMPS_1, METRIC_1, TOPMETR,
+      LATTICES;
+ expansions PRE_TOPC, TARSKI, TOPS_2, XBOOLE_0, LATTICES, RELAT_2,
+      ORDERS_2, LATTICE3;
+ theorems PRE_TOPC, TARSKI, TOPS_2, ZFMISC_1, XBOOLE_0, XBOOLE_1, FUNCT_1,
+      FUNCT_2, RELAT_1, LATTICES, TOPMETR, SETFAM_1, BINOP_1, XREAL_0,
+      ABSVALUE, XREAL_1, XXREAL_0, XCMPLX_1, COMPLEX1, PCOMPS_1, METRIC_1,
+      FRMMOOR1, FRMFRM01, FRMCOP01, FRMOPEN1, LATTICE3, XXREAL_1,
+      FRMADD02, FRMLEB01;
+ schemes FUNCT_2, BINOP_1;
+
+begin
+
+theorem Th1:
+  for m, r being Real st 0 <= r holds m - r <= m + r
+proof
+  let m, r be Real;
+  assume A1: 0 <= r;
+A2a: -r <= -0 by A1,XREAL_1:24;
+A2: -r <= 0 by A2a;
+A3: -r <= r by A1,A2,XXREAL_0:2;
+A4: m + (-r) <= m + r by A3,FRMADD02:3;
+  thus m - r <= m + r by A4;
+end;
+
+theorem Th2:
+  for m, r, p being Real st m - r <= p & p <= m + r
+  holds |.m - p.| <= r
+proof
+  let m, r, p be Real;
+  assume that
+A1: m - r <= p and
+A2: p <= m + r;
+C1: m - p <= m - (m - r) by A1,XREAL_1:13;
+C2: m - (m - r) = r;
+C3: m - (m + r) <= m - p by A2,XREAL_1:13;
+C4: m - (m + r) = -r;
+C5: -r <= m - p by C3,C4;
+C6: m - p <= r by C1,C2;
+  thus |.m - p.| <= r by C5,C6,ABSVALUE:5;
+end;
+
+theorem Th3:
+  for m, r, x, e being Real st e + |.m - x.| <= r
+  holds m - r <= x - e & x + e <= m + r
+proof
+  let m, r, x, e be Real;
+  assume A0: e + |.m - x.| <= r;
+A1: m - x <= |.m - x.| by ABSVALUE:4;
+A2: -|.m - x.| <= m - x by ABSVALUE:4;
+A3a: e <= e;
+A3: (m - x) + e <= |.m - x.| + e by A1,A3a,FRMADD02:3;
+A4: |.m - x.| + e = e + |.m - x.|;
+A5a: (m - x) + e <= e + |.m - x.| by A3,A4;
+A5: (m - x) + e <= r by A5a,A0,XXREAL_0:2;
+A6: m - r <= m - ((m - x) + e) by A5,XREAL_1:13;
+A7: m - ((m - x) + e) = x - e;
+  thus m - r <= x - e by A6,A7;
+A8: -(m - x) <= -(-|.m - x.|) by A2,XREAL_1:24;
+A9: -(-|.m - x.|) = |.m - x.|;
+A10: -(m - x) <= |.m - x.| by A8,A9;
+A11: (-(m - x)) + e <= |.m - x.| + e by A10,A3a,FRMADD02:3;
+A12a: (-(m - x)) + e <= e + |.m - x.| by A11,A4;
+A12: (-(m - x)) + e <= r by A12a,A0,XXREAL_0:2;
+A13: ((-(m - x)) + e) - (-m) <= r - (-m) by A12,XREAL_1:9;
+A14: ((-(m - x)) + e) - (-m) = x + e;
+A15: r - (-m) = m + r;
+  thus x + e <= m + r by A13,A14,A15;
+end;
+
+theorem Th4:
+  for m, r, e0, x being Real st |.m - x.| < r & e0 > 0
+  ex e being Real st e > 0 & e <= e0 & e + |.m - x.| <= r
+proof
+  let m, r, e0, x be Real;
+  assume that
+A1: |.m - x.| < r and
+A2: e0 > 0;
+A3: 0 < r - |.m - x.| by A1,XREAL_1:50;
+  consider g being Real such that
+A4: g > 0 and
+A5: g <= e0 and
+A6: g <= r - |.m - x.| by A2,A3,FRMADD02:5;
+A7: g - (-|.m - x.|) <= (r - |.m - x.|) - (-|.m - x.|) by A6,XREAL_1:9;
+A8: g - (-|.m - x.|) = g + |.m - x.|;
+A9: (r - |.m - x.|) - (-|.m - x.|) = r;
+  take g;
+  thus g > 0 by A4;
+  thus g <= e0 by A5;
+  thus g + |.m - x.| <= r by A7,A8,A9;
+end;
+
+theorem Th5:
+  for P being Element of OpenLatt R^1, c being object st c in P
+  ex cr being Real st cr = c
+proof
+  let P be Element of OpenLatt R^1, c be object;
+  assume A1: c in P;
+A2: the carrier of OpenLatt R^1 = the topology of R^1 by FRMOPEN1:def 1;
+  P in the carrier of OpenLatt R^1;
+  then P in the topology of R^1 by A2;
+  then reconsider P1 = P as Subset of R^1;
+  P1 c= the carrier of R^1;
+  then c in the carrier of R^1 by A1;
+  then c in REAL by TOPMETR:17;
+  then reconsider cr = c as Real;
+  take cr;
+  thus cr = c;
+end;
+
+:: Main compactness step.
+
+theorem Th6:
+  for S being Subset of [:the carrier of OpenLatt R^1,
+    the carrier of OpenLatt R^1:]
+  st S is_BiClosed_wrt OpenLatt R^1, OpenLatt R^1
+  for X being Subset of OpenLatt R^1
+  st (for x being Element of OpenLatt R^1 st x in X holds
+        for A, B being Element of OpenLatt R^1
+        st (for s, u being Real st s in A & u in B holds s + u in x)
+        holds [A,B] in S)
+  for m1, r1, m2, r2 being Real, A, B, P0, Q0 being Element of OpenLatt R^1
+  st r1 > 0 & r2 > 0 &
+     (for s being Real st |.m1 - s.| <= r1 holds s in A) &
+     (for u being Real st |.m2 - u.| <= r2 holds u in B) &
+     (for s, u being Real st s in A & u in B holds
+        ex x being Element of OpenLatt R^1 st x in X & s + u in x) &
+     (for r being Real holds r in P0 iff |.m1 - r.| < r1) &
+     (for r being Real holds r in Q0 iff |.m2 - r.| < r2)
+  holds [P0,Q0] in S
+proof
+  let S be Subset of [:the carrier of OpenLatt R^1,
+    the carrier of OpenLatt R^1:];
+  assume A1: S is_BiClosed_wrt OpenLatt R^1, OpenLatt R^1;
+  let X be Subset of OpenLatt R^1;
+  assume A2: for x being Element of OpenLatt R^1 st x in X holds
+        for A, B being Element of OpenLatt R^1
+        st (for s, u being Real st s in A & u in B holds s + u in x)
+        holds [A,B] in S;
+  let m1, r1, m2, r2 be Real, A, B, P0, Q0 be Element of OpenLatt R^1;
+  assume that
+A3: r1 > 0 and
+A4: r2 > 0 and
+A5: for s being Real st |.m1 - s.| <= r1 holds s in A and
+A6: for u being Real st |.m2 - u.| <= r2 holds u in B and
+A7: for s, u being Real st s in A & u in B holds
+      ex x being Element of OpenLatt R^1 st x in X & s + u in x and
+A8: for r being Real holds r in P0 iff |.m1 - r.| < r1 and
+A9: for r being Real holds r in Q0 iff |.m2 - r.| < r2;
+B0: the carrier of OpenLatt R^1 = the topology of R^1 by FRMOPEN1:def 1;
+B1: X in bool the carrier of OpenLatt R^1;
+B2: X c= the carrier of OpenLatt R^1 by B1,ZFMISC_1:def 1;
+B3: X c= the topology of R^1 by B2,B0;
+  reconsider F = X as Subset-Family of R^1 by B3,XBOOLE_1:1;
+B4: F is open
+  proof
+    let P be Subset of R^1;
+    assume P in F;
+    then P in the topology of R^1 by B3;
+    hence P is open by PRE_TOPC:def 2;
+  end;
+  set a = (m1 - r1) + (m2 - r2);
+  set b = (m1 + r1) + (m2 + r2);
+B5: m1 - r1 <= m1 + r1 by A3,Th1;
+B6: m2 - r2 <= m2 + r2 by A4,Th1;
+B7: a <= b by B5,B6,FRMADD02:3;
+B8a: for w being object st w in [. a, b .] holds w in union F
+  proof
+    let w be object;
+    assume C1: w in [. a, b .];
+    then reconsider wr = w as Real;
+C2: a <= wr & wr <= b by C1,XXREAL_1:1;
+    consider p, q being Real such that
+C3: m1 - r1 <= p and
+C4: p <= m1 + r1 and
+C5: m2 - r2 <= q and
+C6: q <= m2 + r2 and
+C7: wr = p + q by B5,B6,C2,FRMADD02:6;
+C8: |.m1 - p.| <= r1 by C3,C4,Th2;
+C9: |.m2 - q.| <= r2 by C5,C6,Th2;
+C10: p in A by C8,A5;
+C11: q in B by C9,A6;
+    consider x being Element of OpenLatt R^1 such that
+C12: x in X and
+C13: p + q in x by A7,C10,C11;
+    thus w in union F by C7,C12,C13,TARSKI:def 4;
+  end;
+B8: [. a, b .] c= union F by B8a,TARSKI:def 3;
+  consider d being Real such that
+D1: d > 0 and
+D2: for w1, w2 being Real
+      st a <= w1 & w1 <= w2 & w2 <= b & w2 - w1 < d
+      holds ex V being Subset of R^1 st V in F &
+        for t being Real st w1 <= t & t <= w2 holds t in V
+    by B7,B4,B8,FRMLEB01:1;
+  consider e0 being Real such that
+E1: e0 > 0 and
+E2: e0 + e0 + e0 + e0 < d by D1,FRMADD02:4;
+K1: for x, y, e1, e2 being Real, P1, Q1 being Element of OpenLatt R^1
+    st |.m1 - x.| < r1 & |.m2 - y.| < r2 & e1 > 0 & e2 > 0 &
+       e1 <= e0 & e2 <= e0 &
+       e1 + |.m1 - x.| <= r1 & e2 + |.m2 - y.| <= r2 &
+       (for r being Real holds r in P1 iff |.x - r.| < e1) &
+       (for r being Real holds r in Q1 iff |.y - r.| < e2)
+    holds [P1,Q1] in S
+  proof
+    let x, y, e1, e2 be Real, P1, Q1 be Element of OpenLatt R^1;
+    assume that
+G1: |.m1 - x.| < r1 and
+G2: |.m2 - y.| < r2 and
+G3: e1 > 0 and
+G4: e2 > 0 and
+G5: e1 <= e0 and
+G6: e2 <= e0 and
+G7: e1 + |.m1 - x.| <= r1 and
+G8: e2 + |.m2 - y.| <= r2 and
+G9: for r being Real holds r in P1 iff |.x - r.| < e1 and
+G10: for r being Real holds r in Q1 iff |.y - r.| < e2;
+H1: m1 - r1 <= x - e1 & x + e1 <= m1 + r1 by G7,Th3;
+H2: m2 - r2 <= y - e2 & y + e2 <= m2 + r2 by G8,Th3;
+    set w1 = (x - e1) + (y - e2);
+    set w2 = (x + e1) + (y + e2);
+H3: a <= w1 by H1,H2,FRMADD02:3;
+H4a: x - e1 <= x + e1 by G3,Th1;
+H4b: y - e2 <= y + e2 by G4,Th1;
+H4: w1 <= w2 by H4a,H4b,FRMADD02:3;
+H5: w2 <= b by H1,H2,FRMADD02:3;
+H6a: e1 + e1 <= e0 + e0 by G5,FRMADD02:3;
+H6b: e2 + e2 <= e0 + e0 by G6,FRMADD02:3;
+H6c: (e1 + e1) + (e2 + e2) <= (e0 + e0) + (e0 + e0) by H6a,H6b,FRMADD02:3;
+H6d: (e0 + e0) + (e0 + e0) = e0 + e0 + e0 + e0;
+H6e: w2 - w1 = (e1 + e1) + (e2 + e2);
+H6f: w2 - w1 <= e0 + e0 + e0 + e0 by H6c,H6d,H6e;
+H6: w2 - w1 < d by H6f,E2,FRMADD02:1;
+    consider V being Subset of R^1 such that
+H7: V in F and
+H8: for t being Real st w1 <= t & t <= w2 holds t in V by D2,H3,H4,H5,H6;
+H9: V in the carrier of OpenLatt R^1 by H7,B2;
+    reconsider V1 = V as Element of OpenLatt R^1 by H9;
+H10: V1 in X by H7;
+H11: for s, u being Real st s in P1 & u in Q1 holds s + u in V1
+    proof
+      let s, u be Real;
+      assume that
+I1:   s in P1 and
+I2:   u in Q1;
+I3:   |.x - s.| < e1 by I1,G9;
+I4:   |.y - u.| < e2 by I2,G10;
+I5:   |.x - s.| <= e1 by I3;
+I6:   |.y - u.| <= e2 by I4;
+I7:   x - e1 <= s & s <= x + e1 by I5,FRMADD02:9;
+I8:   y - e2 <= u & u <= y + e2 by I6,FRMADD02:9;
+I9:   w1 <= s + u by I7,I8,FRMADD02:3;
+I10:  s + u <= w2 by I7,I8,FRMADD02:3;
+      thus s + u in V1 by I9,I10,H8;
+    end;
+    thus [P1,Q1] in S by A2,H10,H11;
+  end;
+K2: for y, e2 being Real, Q1 being Element of OpenLatt R^1
+    st |.m2 - y.| < r2 & e2 > 0 & e2 <= e0 & e2 + |.m2 - y.| <= r2 &
+       (for u being Real holds u in Q1 iff |.y - u.| < e2)
+    holds [P0,Q1] in S
+  proof
+    let y, e2 be Real, Q1 be Element of OpenLatt R^1;
+    assume that
+J1: |.m2 - y.| < r2 and
+J2: e2 > 0 and
+J3: e2 <= e0 and
+J4: e2 + |.m2 - y.| <= r2 and
+J5: for u being Real holds u in Q1 iff |.y - u.| < e2;
+J6: for x being Real st x in P0 holds
+      ex P being Element of OpenLatt R^1 st x in P & P c= P0 & [P,Q1] in S
+    proof
+      let x be Real;
+      assume x in P0;
+      then L1: |.m1 - x.| < r1 by A8;
+      consider e1 being Real such that
+L2:   e1 > 0 and
+L3:   e1 <= e0 and
+L4:   e1 + |.m1 - x.| <= r1 by L1,E1,Th4;
+      consider P being Element of OpenLatt R^1 such that
+L5:   for r being Real holds r in P iff |.x - r.| < e1 by L2,FRMADD02:7;
+      take P;
+L6:   x - x = 0 by XCMPLX_1:14;
+      |.x - x.| = 0 by L6,ABSVALUE:2;
+      then |.x - x.| < e1 by L2;
+      hence x in P by L5;
+L7:   |.m1 - x.| = |.x - m1.| by COMPLEX1:60;
+L8:   e1 + |.x - m1.| <= r1 by L4,L7;
+      thus P c= P0
+      proof
+        let c be object;
+        assume L9: c in P;
+        consider cr being Real such that
+L10:    cr = c by L9,Th5;
+        |.x - cr.| < e1 by L9,L10,L5;
+        then |.m1 - cr.| < r1 by L8,FRMADD02:10;
+        hence c in P0 by L10,A8;
+      end;
+      thus [P,Q1] in S by K1,L1,L2,L3,L4,J1,J2,J3,J4,L5,J5;
+    end;
+    thus [P0,Q1] in S by A1,J6,FRMADD02:11;
+  end;
+J7: for y being Real st y in Q0 holds
+      ex Q being Element of OpenLatt R^1 st y in Q & Q c= Q0 & [P0,Q] in S
+  proof
+    let y be Real;
+    assume y in Q0;
+    then M1: |.m2 - y.| < r2 by A9;
+    consider e2 being Real such that
+M2: e2 > 0 and
+M3: e2 <= e0 and
+M4: e2 + |.m2 - y.| <= r2 by M1,E1,Th4;
+    consider Q being Element of OpenLatt R^1 such that
+M5: for r being Real holds r in Q iff |.y - r.| < e2 by M2,FRMADD02:7;
+    take Q;
+M6: y - y = 0 by XCMPLX_1:14;
+    |.y - y.| = 0 by M6,ABSVALUE:2;
+    then |.y - y.| < e2 by M2;
+    hence y in Q by M5;
+M7: |.m2 - y.| = |.y - m2.| by COMPLEX1:60;
+M8: e2 + |.y - m2.| <= r2 by M4,M7;
+    thus Q c= Q0
+    proof
+      let c be object;
+      assume M9: c in Q;
+      consider cr being Real such that
+M10:  cr = c by M9,Th5;
+      |.y - cr.| < e2 by M9,M10,M5;
+      then |.m2 - cr.| < r2 by M8,FRMADD02:10;
+      hence c in Q0 by M10,A9;
+    end;
+    thus [P0,Q] in S by K2,M1,M2,M3,M4,M5;
+  end;
+  thus [P0,Q0] in S by A1,J7,FRMADD02:12;
+end;

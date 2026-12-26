@@ -1,0 +1,355 @@
+:: FRMOPEN1 - The lattice of open sets of a topological space.
+:: Part of the pointfree ring project.
+::
+:: Needs the private vocabulary file  dict\FRMOPEN1.voc
+:: (new functor symbol: OpenLatt).
+
+environ
+
+ vocabularies LATTICES, STRUCT_0, ZFMISC_1, SUBSET_1, FUNCT_1, XBOOLE_0,
+      BINOP_1, EQREL_1, PBOOLE, TARSKI, FILTER_1, ORDERS_1, RELAT_1, RELAT_2,
+      ORDERS_2, XXREAL_0, REWRITE1, FILTER_0, XBOOLEAN, SETFAM_1, LATTICE3,
+      PRE_TOPC, FRMOPEN1;
+ notations TARSKI, XBOOLE_0, ZFMISC_1, SUBSET_1, SETFAM_1, DOMAIN_1, STRUCT_0,
+      FUNCT_1, FUNCT_2, BINOP_1, LATTICES, FILTER_0, LATTICE2, FILTER_1,
+      RELAT_1, RELAT_2, RELSET_1, ORDERS_1, ORDERS_2, PRE_TOPC, LATTICE3;
+ constructors TARSKI, XBOOLE_0, ZFMISC_1, SUBSET_1, RELAT_1, FUNCT_1,
+      BINOP_1, DOMAIN_1, ORDERS_2, LATTICE2, FILTER_1, RELSET_1, FILTER_0,
+      PARTFUN1, FUNCT_2, STRUCT_0, LATTICES, PRE_TOPC, LATTICE3;
+ registrations XBOOLE_0, SUBSET_1, RELAT_1, FUNCT_1, RELSET_1, PARTFUN1,
+      FUNCT_2, STRUCT_0, LATTICES, ORDERS_2, LATTICE2, RELAT_2, PRE_TOPC,
+      LATTICE3;
+ requirements SUBSET, BOOLE;
+ definitions XBOOLE_0, TARSKI, LATTICES, RELAT_1, RELAT_2, ORDERS_2, STRUCT_0,
+      LATTICE3;
+ equalities LATTICES;
+ expansions XBOOLE_0, TARSKI, LATTICES, RELAT_2, ORDERS_2, LATTICE3;
+ theorems TARSKI, ZFMISC_1, XBOOLE_0, XBOOLE_1, BINOP_1, LATTICES,
+      PRE_TOPC;
+ schemes BINOP_1;
+
+begin
+
+:: The open sets of a space are closed under binary unions and meets.
+
+theorem Th1:
+  for T being TopSpace, A, B being Subset of T
+  st A in the topology of T & B in the topology of T
+  holds A \/ B in the topology of T
+proof
+  let T be TopSpace, A, B be Subset of T;
+  assume that
+A1: A in the topology of T and
+A2: B in the topology of T;
+A3: {A,B} c= the topology of T
+  proof
+    let z be object;
+    assume z in {A,B};
+    then z = A or z = B by TARSKI:def 2;
+    hence thesis by A1,A2;
+  end;
+  reconsider G = {A,B} as Subset-Family of T by A3,XBOOLE_1:1;
+A4: union G in the topology of T by A3,PRE_TOPC:def 1;
+  union G = A \/ B by ZFMISC_1:75;
+  hence thesis by A4;
+end;
+
+theorem Th2:
+  for T being TopSpace, A, B being Subset of T
+  st A in the topology of T & B in the topology of T
+  holds A /\ B in the topology of T by PRE_TOPC:def 1;
+
+definition
+  let T be TopSpace;
+  func OpenLatt T -> strict LattStr means
+  :Def1:
+  the carrier of it = the topology of T &
+  for Y, Z being Element of the topology of T holds
+    (the L_join of it).(Y,Z) = Y \/ Z &
+    (the L_meet of it).(Y,Z) = Y /\ Z;
+  existence
+  proof
+    defpred X[Element of the topology of T, Element of the topology of T,
+      set] means $3 = $1 \/ $2;
+A1: for x, y being Element of the topology of T
+      ex u being Element of the topology of T st X[x,y,u]
+    proof
+      let x, y be Element of the topology of T;
+A2:   x in the topology of T & y in the topology of T;
+      reconsider x9 = x, y9 = y as Subset of T by A2;
+      x9 \/ y9 in the topology of T by A2,Th1;
+      then reconsider u = x9 \/ y9 as Element of the topology of T;
+      take u;
+      thus thesis;
+    end;
+    consider j being BinOp of the topology of T such that
+A3: for x, y being Element of the topology of T holds X[x,y,j.(x,y)]
+      from BINOP_1:sch 3(A1);
+    defpred Y[Element of the topology of T, Element of the topology of T,
+      set] means $3 = $1 /\ $2;
+A4: for x, y being Element of the topology of T
+      ex u being Element of the topology of T st Y[x,y,u]
+    proof
+      let x, y be Element of the topology of T;
+A5:   x in the topology of T & y in the topology of T;
+      reconsider x9 = x, y9 = y as Subset of T by A5;
+      x9 /\ y9 in the topology of T by A5,Th2;
+      then reconsider u = x9 /\ y9 as Element of the topology of T;
+      take u;
+      thus thesis;
+    end;
+    consider m being BinOp of the topology of T such that
+A6: for x, y being Element of the topology of T holds Y[x,y,m.(x,y)]
+      from BINOP_1:sch 3(A4);
+    take LattStr(#the topology of T, j, m#);
+    thus thesis by A3,A6;
+  end;
+  uniqueness
+  proof
+    let L1, L2 be strict LattStr such that
+A7: the carrier of L1 = the topology of T and
+A8: for Y, Z being Element of the topology of T holds
+      (the L_join of L1).(Y,Z) = Y \/ Z &
+      (the L_meet of L1).(Y,Z) = Y /\ Z and
+A9: the carrier of L2 = the topology of T and
+A10: for Y, Z being Element of the topology of T holds
+      (the L_join of L2).(Y,Z) = Y \/ Z &
+      (the L_meet of L2).(Y,Z) = Y /\ Z;
+    reconsider j1 = the L_join of L1, j2 = the L_join of L2,
+      m1 = the L_meet of L1, m2 = the L_meet of L2 as
+      BinOp of the topology of T by A7,A9;
+    now
+      let x, y be Element of the topology of T;
+      thus j1.(x,y) = x \/ y by A8
+        .= j2.(x,y) by A10;
+    end;
+    then
+A11: j1 = j2 by BINOP_1:2;
+    now
+      let x, y be Element of the topology of T;
+      thus m1.(x,y) = x /\ y by A8
+        .= m2.(x,y) by A10;
+    end;
+    hence thesis by A7,A9,A11,BINOP_1:2;
+  end;
+end;
+
+registration
+  let T be TopSpace;
+  cluster OpenLatt T -> non empty;
+  coherence
+  proof
+    the carrier of OpenLatt T = the topology of T by Def1;
+    hence the carrier of OpenLatt T is non empty;
+  end;
+end;
+
+theorem Th3:
+  for T being TopSpace, x, y being Element of OpenLatt T holds
+    x "\/" y = x \/ y & x "/\" y = x /\ y
+proof
+  let T be TopSpace;
+  let x, y be Element of OpenLatt T;
+A1: the carrier of OpenLatt T = the topology of T by Def1;
+  reconsider x9 = x, y9 = y as Element of the topology of T by A1;
+A2: x "\/" y = (the L_join of OpenLatt T).(x9,y9);
+A3: (the L_join of OpenLatt T).(x9,y9) = x9 \/ y9 by Def1;
+A4: x "/\" y = (the L_meet of OpenLatt T).(x9,y9);
+A5: (the L_meet of OpenLatt T).(x9,y9) = x9 /\ y9 by Def1;
+  thus x "\/" y = x \/ y by A2,A3;
+  thus x "/\" y = x /\ y by A4,A5;
+end;
+
+registration
+  let T be TopSpace;
+  cluster OpenLatt T -> Lattice-like;
+  coherence
+  proof
+    set L = OpenLatt T;
+C1: for x, y being Element of L holds x "\/" y = y "\/" x
+    proof
+      let x, y be Element of L;
+      thus x "\/" y = x \/ y by Th3
+        .= y \/ x
+        .= y "\/" x by Th3;
+    end;
+C2: for x, y, z being Element of L holds
+      x "\/" (y "\/" z) = (x "\/" y) "\/" z
+    proof
+      let x, y, z be Element of L;
+      thus x "\/" (y "\/" z) = x \/ (y "\/" z) by Th3
+        .= x \/ (y \/ z) by Th3
+        .= (x \/ y) \/ z by XBOOLE_1:4
+        .= (x "\/" y) \/ z by Th3
+        .= (x "\/" y) "\/" z by Th3;
+    end;
+C3: for x, y being Element of L holds x "/\" y = y "/\" x
+    proof
+      let x, y be Element of L;
+      thus x "/\" y = x /\ y by Th3
+        .= y /\ x
+        .= y "/\" x by Th3;
+    end;
+C4: for x, y, z being Element of L holds
+      x "/\" (y "/\" z) = (x "/\" y) "/\" z
+    proof
+      let x, y, z be Element of L;
+      thus x "/\" (y "/\" z) = x /\ (y "/\" z) by Th3
+        .= x /\ (y /\ z) by Th3
+        .= (x /\ y) /\ z by XBOOLE_1:16
+        .= (x "/\" y) /\ z by Th3
+        .= (x "/\" y) "/\" z by Th3;
+    end;
+C5: for x, y being Element of L holds (x "/\" y) "\/" y = y
+    proof
+      let x, y be Element of L;
+      thus (x "/\" y) "\/" y = (x "/\" y) \/ y by Th3
+        .= (x /\ y) \/ y by Th3
+        .= y by XBOOLE_1:22;
+    end;
+C6: for x, y being Element of L holds x "/\" (x "\/" y) = x
+    proof
+      let x, y be Element of L;
+      thus x "/\" (x "\/" y) = x /\ (x "\/" y) by Th3
+        .= x /\ (x \/ y) by Th3
+        .= x by XBOOLE_1:21;
+    end;
+    L is join-commutative join-associative meet-absorbing
+      meet-commutative meet-associative join-absorbing
+      by C1,C2,C3,C4,C5,C6;
+    hence thesis;
+  end;
+end;
+
+:: Order in OpenLatt T is inclusion.
+
+theorem Th4:
+  for T being TopSpace, x, y being Element of OpenLatt T holds
+    x [= y iff x c= y
+proof
+  let T be TopSpace;
+  let x, y be Element of OpenLatt T;
+  thus x [= y implies x c= y
+  proof
+    assume x [= y;
+    then x "\/" y = y;
+    then A1: x \/ y = y by Th3;
+    x c= x \/ y by XBOOLE_1:7;
+    hence thesis by A1;
+  end;
+  assume x c= y;
+  then x \/ y = y by XBOOLE_1:12;
+  then x "\/" y = y by Th3;
+  hence thesis;
+end;
+
+:: Every set of open sets has a supremum: the union of its open members.
+
+registration
+  let T be TopSpace;
+  cluster OpenLatt T -> complete;
+  coherence
+  proof
+    set L = OpenLatt T;
+A1: the carrier of L = the topology of T by Def1;
+A2: for X being set ex p being Element of L st X is_less_than p &
+      for r being Element of L st X is_less_than r holds p [= r
+    proof
+      let X be set;
+A3:   X /\ the topology of T c= the topology of T by XBOOLE_1:17;
+      reconsider Y = X /\ the topology of T as Subset-Family of T
+        by A3,XBOOLE_1:1;
+A4:   union Y in the topology of T by A3,PRE_TOPC:def 1;
+      reconsider p = union Y as Element of L by A1,A4;
+      take p;
+      thus X is_less_than p
+      proof
+        let q be Element of L;
+        assume A5: q in X;
+A6:     q in the topology of T by A1;
+A7:     q in Y by A5,A6,XBOOLE_0:def 4;
+        q c= p by A7,ZFMISC_1:74;
+        hence q [= p by Th4;
+      end;
+      let r be Element of L;
+      assume A8: X is_less_than r;
+A9:   p c= r
+      proof
+        let z be object;
+        assume z in p;
+        then consider W being set such that
+A10:    z in W and
+A11:    W in Y by TARSKI:def 4;
+A12:    W in X & W in the topology of T by A11,XBOOLE_0:def 4;
+        reconsider W1 = W as Element of L by A1,A12;
+        W1 [= r by A8,A12;
+        then W1 c= r by Th4;
+        hence z in r by A10;
+      end;
+      thus p [= r by A9,Th4;
+    end;
+    thus thesis by A2;
+  end;
+end;
+
+:: The frame law: OpenLatt T is \/-distributive.
+
+registration
+  let T be TopSpace;
+  cluster OpenLatt T -> \/-distributive;
+  coherence
+  proof
+    set L = OpenLatt T;
+A1: the carrier of L = the topology of T by Def1;
+    let X be set;
+    let a, b, c be Element of L;
+    assume that
+A2: X is_less_than a and
+A3: for d being Element of L st X is_less_than d holds a [= d and
+A4: {b "/\" a9 where a9 is Element of L: a9 in X} is_less_than c and
+    for d being Element of L st
+      {b "/\" a9 where a9 is Element of L: a9 in X} is_less_than d
+    holds c [= d;
+A5: X /\ the topology of T c= the topology of T by XBOOLE_1:17;
+    reconsider Y = X /\ the topology of T as Subset-Family of T
+      by A5,XBOOLE_1:1;
+A6: union Y in the topology of T by A5,PRE_TOPC:def 1;
+    reconsider p = union Y as Element of L by A1,A6;
+A7: X is_less_than p
+    proof
+      let q be Element of L;
+      assume A8: q in X;
+A9:   q in the topology of T by A1;
+A10:  q in Y by A8,A9,XBOOLE_0:def 4;
+      q c= p by A10,ZFMISC_1:74;
+      hence q [= p by Th4;
+    end;
+    a [= p by A3,A7;
+then A11: a c= p by Th4;
+A12: b "/\" a c= c
+    proof
+      let z be object;
+      assume z in b "/\" a;
+      then z in b /\ a by Th3;
+      then A13: z in b & z in a by XBOOLE_0:def 4;
+      then z in p by A11;
+      then consider W being set such that
+A14:  z in W and
+A15:  W in Y by TARSKI:def 4;
+A16:  W in X & W in the topology of T by A15,XBOOLE_0:def 4;
+      reconsider W1 = W as Element of L by A1,A16;
+A17:  b "/\" W1 in
+        {b "/\" a9 where a9 is Element of L: a9 in X} by A16;
+      then b "/\" W1 [= c by A4;
+      then A18: b "/\" W1 c= c by Th4;
+      z in b /\ W1 by A13,A14,XBOOLE_0:def 4;
+      then z in b "/\" W1 by Th3;
+      hence z in c by A18;
+    end;
+    thus b "/\" a [= c by A12,Th4;
+  end;
+end;
+
+theorem Th5:
+  for T being TopSpace holds
+    OpenLatt T is complete \/-distributive Lattice;

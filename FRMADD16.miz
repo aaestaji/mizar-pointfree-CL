@@ -1,0 +1,260 @@
+::  FRMADD16 - Continuity (epsilon-delta) of x |-> x*x and x |-> c*x.
+::  Part of the pointfree ring project.
+::
+::  Imports FRMADD02, FRMADD12 (theorems only).
+
+environ
+
+ vocabularies NUMBERS, REAL_1, XBOOLE_0, PRE_TOPC, SETFAM_1, STRUCT_0,
+      TARSKI, SUBSET_1, RCOMP_1, RELAT_1, CONNSP_2, TOPS_1, FUNCT_1,
+      ORDINAL2, METRIC_1, CARD_1, XXREAL_0, ARYTM_3, REALSET1, ZFMISC_1,
+      XXREAL_1, COMPLEX1, ARYTM_1, PCOMPS_1, FINSET_1, BORSUK_1, TOPMETR,
+      MEMBERED, FUNCT_7, LATTICES, BINOP_1, EQREL_1, PBOOLE, FILTER_1,
+      ORDERS_1, RELAT_2, ORDERS_2, REWRITE1, FILTER_0, XBOOLEAN, LATTICE3,
+      FUNCOP_1, CARD_5, PARTFUN1, FUNCT_2, FRMMOOR1, FRMFRM01, FRMCOP01,
+      FRMOPEN1;
+ notations TARSKI, XBOOLE_0, ZFMISC_1, SUBSET_1, SETFAM_1, ORDINAL1,
+      NUMBERS, MEMBERED, XCMPLX_0, XREAL_0, REAL_1, NAT_1, DOMAIN_1,
+      RELAT_1, REALSET1, FUNCT_1, PARTFUN1, RELSET_1, XXREAL_0, FUNCT_2,
+      FINSET_1, BINOP_1, STRUCT_0, METRIC_1, PRE_TOPC, TOPS_1, TOPS_2,
+      COMPTS_1, PCOMPS_1, CONNSP_2, RCOMP_1, BORSUK_1, COMPLEX1, TOPMETR,
+      LATTICES, FILTER_0, LATTICE2, FILTER_1, RELAT_2, ORDERS_1, ORDERS_2,
+      LATTICE3, FRMMOOR1, FRMFRM01, FRMCOP01, FRMOPEN1;
+ constructors SETFAM_1, REAL_1, COMPLEX1, RCOMP_1, REALSET1, TOPS_1,
+      TOPS_2, COMPTS_1, BORSUK_1, FINSET_1, MEMBERED, XXREAL_2, PCOMPS_1,
+      BINOP_1, BINOP_2, VALUED_0, TOPMETR, TARSKI, XBOOLE_0, ZFMISC_1,
+      SUBSET_1, RELAT_1, FUNCT_1, DOMAIN_1, ORDERS_2, LATTICE2, FILTER_1,
+      RELSET_1, FILTER_0, PARTFUN1, FUNCT_2, STRUCT_0, LATTICES, PRE_TOPC,
+      LATTICE3, FRMMOOR1, FRMFRM01, FRMCOP01, FRMOPEN1;
+ registrations XBOOLE_0, SUBSET_1, RELSET_1, XREAL_0, MEMBERED, REALSET1,
+      STRUCT_0, PRE_TOPC, TOPS_1, METRIC_1, METRIC_3, PCOMPS_1, XXREAL_2,
+      BORSUK_1, BINOP_2, VALUED_0, TOPMETR, RELAT_1, FUNCT_1, PARTFUN1,
+      FUNCT_2, LATTICES, ORDERS_2, LATTICE2, RELAT_2, LATTICE3, FRMMOOR1,
+      FRMCOP01, FRMOPEN1;
+ requirements NUMERALS, REAL, BOOLE, SUBSET, ARITHM;
+ definitions PRE_TOPC, TARSKI, TOPS_2, MEMBERED, XBOOLE_0, LATTICES,
+      RELAT_1, RELAT_2, ORDERS_2, STRUCT_0, LATTICE3, FUNCT_1, FUNCT_2,
+      ZFMISC_1, SETFAM_1, PCOMPS_1, FRMMOOR1, FRMFRM01, FRMCOP01,
+      FRMOPEN1;
+ equalities STRUCT_0, BINOP_1, REALSET1, PCOMPS_1, METRIC_1, TOPMETR,
+      LATTICES;
+ expansions PRE_TOPC, TARSKI, TOPS_2, XBOOLE_0, LATTICES, RELAT_2,
+      ORDERS_2, LATTICE3;
+ theorems PRE_TOPC, TARSKI, TOPS_2, ZFMISC_1, XBOOLE_0, XBOOLE_1, FUNCT_1,
+      FUNCT_2, RELAT_1, LATTICES, TOPMETR, SETFAM_1, BINOP_1, XREAL_0,
+      ABSVALUE, XREAL_1, XXREAL_0, XCMPLX_1, COMPLEX1, PCOMPS_1, METRIC_1,
+      FRMMOOR1, FRMFRM01, FRMCOP01, FRMOPEN1, LATTICE3, XXREAL_1,
+      FRMCOP04, FRMADD01, FRMADD02, FRMADD03,
+      FRMADD12;
+ schemes FUNCT_2, BINOP_1;
+
+begin
+
+theorem Th1:
+  for x, y being Real st |.x - y.| < 1
+  holds |.x + y.| < 2 * |.x.| + 1
+proof
+  let x, y be Real;
+  assume A1: |.x - y.| < 1;
+B1: |.x + y.| <= |.x.| + |.y.| by COMPLEX1:56;
+B2: |.x + (y - x).| <= |.x.| + |.y - x.| by COMPLEX1:56;
+B3: x + (y - x) = y;
+B4: |.y.| <= |.x.| + |.y - x.| by B2,B3;
+B5: |.y - x.| = |.x - y.| by COMPLEX1:60;
+B6: |.y.| <= |.x.| + |.x - y.| by B4,B5;
+R1: |.x.| <= |.x.|;
+B7: |.x.| + |.y.| <= |.x.| + (|.x.| + |.x - y.|) by R1,B6,FRMADD02:3;
+B8: |.x + y.| <= |.x.| + (|.x.| + |.x - y.|) by B1,B7,XXREAL_0:2;
+R2: |.x.| + |.x.| <= |.x.| + |.x.|;
+B9: |.x - y.| + (|.x.| + |.x.|) < 1 + (|.x.| + |.x.|) by A1,R2,XREAL_1:8;
+B10: |.x.| + (|.x.| + |.x - y.|) = |.x - y.| + (|.x.| + |.x.|);
+B11: 1 + (|.x.| + |.x.|) = 2 * |.x.| + 1;
+  thus |.x + y.| < 2 * |.x.| + 1 by B8,B9,B10,B11,FRMADD02:1;
+end;
+
+theorem Th2:
+  for x being Real holds 0 < 2 * |.x.| + 1
+proof
+  let x be Real;
+B1: 0 <= |.x.| by COMPLEX1:46;
+B2: 0 + 0 <= |.x.| + |.x.| by B1,FRMADD02:3;
+B3: 0 + 0 < 1 + (|.x.| + |.x.|) by B2,XREAL_1:8;
+  thus 0 < 2 * |.x.| + 1 by B3;
+end;
+
+theorem Th3:
+  for a, b being Real st 0 < a & 0 < b holds 0 < a / b
+proof
+  let a, b be Real;
+  assume that
+A1: 0 < a and
+A2: 0 < b;
+K1: 0 * b < a * 1 by A1;
+K2: 0 / 1 < a / b by K1,A2,XREAL_1:106;
+  thus 0 < a / b by K2;
+end;
+
+theorem Th4:
+  for phi being Function of REAL, REAL
+  st for x being Real holds phi.x = x * x
+  holds (for x, rho being Real st rho > 0 ex delta being Real st delta > 0 &
+       for y being Real st |.x - y.| < delta holds
+         |.phi.x - phi.y.| < rho)
+proof
+  let phi be Function of REAL, REAL;
+  assume Hs: for x being Real holds phi.x = x * x;
+  let x, rho be Real;
+  assume A1: rho > 0;
+  set c = 2 * |.x.| + 1;
+C1: c > 0 by Th2;
+C2: c <> 0 by C1;
+  set q = rho / c;
+C3: q > 0 by A1,C1,Th3;
+  consider g being Real such that
+C4: g > 0 and
+C5: g <= 1 and
+C6: g <= q by C3,FRMADD02:5;
+  take g;
+  thus g > 0 by C4;
+  let y be Real;
+  assume D0: |.x - y.| < g;
+D1: |.x - y.| < 1 by D0,C5,FRMADD02:2;
+D2: |.x - y.| < q by D0,C6,FRMADD02:2;
+D3: |.x + y.| < c by D1,Th1;
+D4: |.x + y.| <= c by D3,FRMADD12:1;
+E1: phi.x = x * x by Hs;
+E2: phi.y = y * y by Hs;
+E3: phi.x - phi.y = (x - y) * (x + y) by E1,E2;
+E4: |.(x - y) * (x + y).| = |.x - y.| * |.x + y.| by COMPLEX1:65;
+E5: 0 <= |.x - y.| by COMPLEX1:46;
+E6: |.x + y.| * |.x - y.| <= c * |.x - y.| by D4,E5,XREAL_1:64;
+E7: |.x - y.| * c < q * c by D2,C1,XREAL_1:68;
+E8: q * c = rho by C2,XCMPLX_1:87;
+E9: |.x - y.| * |.x + y.| <= |.x - y.| * c by E6;
+E10: |.x - y.| * |.x + y.| < rho by E9,E7,E8,FRMADD02:1;
+  thus |.phi.x - phi.y.| < rho by E3,E4,E10;
+end;
+
+theorem Th5:
+  for c being Real st c > 0
+  for phi being Function of REAL, REAL
+  st for x being Real holds phi.x = c * x
+  holds (for x, rho being Real st rho > 0 ex delta being Real st delta > 0 &
+       for y being Real st |.x - y.| < delta holds
+         |.phi.x - phi.y.| < rho)
+proof
+  let c be Real;
+  assume A0: c > 0;
+  let phi be Function of REAL, REAL;
+  assume Hs: for x being Real holds phi.x = c * x;
+  let x, rho be Real;
+  assume A1: rho > 0;
+C2: c <> 0 by A0;
+  set q = rho / c;
+C3: q > 0 by A1,A0,Th3;
+  take q;
+  thus q > 0 by C3;
+  let y be Real;
+  assume D0: |.x - y.| < q;
+E1: phi.x = c * x by Hs;
+E2: phi.y = c * y by Hs;
+E3: phi.x - phi.y = c * (x - y) by E1,E2;
+E4: |.c * (x - y).| = |.c.| * |.x - y.| by COMPLEX1:65;
+E5: 0 <= c by A0,FRMADD12:1;
+E6: |.c.| = c by E5,COMPLEX1:43;
+E7: |.x - y.| * c < q * c by D0,A0,XREAL_1:68;
+E8: q * c = rho by C2,XCMPLX_1:87;
+E9: |.c * (x - y).| = |.x - y.| * c by E4,E6;
+  thus |.phi.x - phi.y.| < rho by E3,E9,E7,E8;
+end;
+
+theorem Th6:
+  ex phi being Function of REAL, REAL st
+    (for x being Real holds phi.x = x * x) &
+    (for x, rho being Real st rho > 0 ex delta being Real st delta > 0 &
+       for y being Real st |.x - y.| < delta holds
+         |.phi.x - phi.y.| < rho)
+proof
+  defpred P[object,object] means
+    ex x being Real st x = $1 & $2 = x * x;
+A1: for a0 being object st a0 in REAL
+      ex w being object st w in REAL & P[a0,w]
+  proof
+    let a0 be object;
+    assume a0 in REAL;
+    then reconsider x = a0 as Real;
+    take x * x;
+    thus x * x in REAL by XREAL_0:def 1;
+    thus P[a0,x * x]
+    proof
+      take x;
+      thus x = a0;
+      thus x * x = x * x;
+    end;
+  end;
+  consider phi being Function of REAL, REAL such that
+A2: for a0 being object st a0 in REAL holds P[a0,phi.a0]
+    from FUNCT_2:sch 1(A1);
+A3: for x being Real holds phi.x = x * x
+  proof
+    let x be Real;
+    x in REAL by XREAL_0:def 1;
+    then P[x,phi.x] by A2;
+    then consider x9 being Real such that
+B1: x9 = x and
+B2: phi.x = x9 * x9;
+    thus phi.x = x * x by B1,B2;
+  end;
+  take phi;
+  thus for x being Real holds phi.x = x * x by A3;
+  thus (for x, rho being Real st rho > 0 ex delta being Real st delta > 0 &
+       for y being Real st |.x - y.| < delta holds
+         |.phi.x - phi.y.| < rho) by A3,Th4;
+end;
+
+theorem Th7:
+  for c being Real st c > 0
+  ex phi being Function of REAL, REAL st
+    (for x being Real holds phi.x = c * x) &
+    (for x, rho being Real st rho > 0 ex delta being Real st delta > 0 &
+       for y being Real st |.x - y.| < delta holds
+         |.phi.x - phi.y.| < rho)
+proof
+  let c be Real;
+  assume A0: c > 0;
+  defpred P[object,object] means
+    ex x being Real st x = $1 & $2 = c * x;
+A1: for a0 being object st a0 in REAL
+      ex w being object st w in REAL & P[a0,w]
+  proof
+    let a0 be object;
+    assume a0 in REAL;
+    then reconsider x = a0 as Real;
+    take c * x;
+    thus c * x in REAL by XREAL_0:def 1;
+    thus P[a0,c * x]
+    proof
+      take x;
+      thus x = a0;
+      thus c * x = c * x;
+    end;
+  end;
+  consider phi being Function of REAL, REAL such that
+A2: for a0 being object st a0 in REAL holds P[a0,phi.a0]
+    from FUNCT_2:sch 1(A1);
+A3: for x being Real holds phi.x = c * x
+  proof
+    let x be Real;
+    x in REAL by XREAL_0:def 1;
+    then P[x,phi.x] by A2;
+    then consider x9 being Real such that
+B1: x9 = x and
+B2: phi.x = c * x9;
+    thus phi.x = c * x by B1,B2;
+  end;
+  take phi;
+  thus for x being Real holds phi.x = c * x by A3;
+  thus (for x, rho being Real st rho > 0 ex delta being Real st delta > 0 &
+       for y being Real st |.x - y.| < delta holds
+         |.phi.x - phi.y.| < rho) by A0,A3,Th5;
+end;

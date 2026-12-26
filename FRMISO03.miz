@@ -1,0 +1,306 @@
+:: FRMISO03 - pointwise multiplication agrees with FMult: if F, G are the
+:: inverse-image maps of continuous p, q and s = p * q pointwise then
+:: FMult(OpenLatt X,F,G).V = s"V.  Ring isomorphism project, step 3.
+:: Part of the pointfree ring project.
+
+environ
+
+ vocabularies NUMBERS, REAL_1, XBOOLE_0, PRE_TOPC, SETFAM_1, STRUCT_0,
+      TARSKI, SUBSET_1, RCOMP_1, RELAT_1, CONNSP_2, TOPS_1, FUNCT_1,
+      ORDINAL2, METRIC_1, CARD_1, XXREAL_0, ARYTM_3, REALSET1, ZFMISC_1,
+      XXREAL_1, COMPLEX1, ARYTM_1, PCOMPS_1, FINSET_1, BORSUK_1, TOPMETR,
+      MEMBERED, FUNCT_7, LATTICES, BINOP_1, EQREL_1, PBOOLE, FILTER_1,
+      ORDERS_1, RELAT_2, ORDERS_2, REWRITE1, FILTER_0, XBOOLEAN, LATTICE3,
+      FUNCOP_1, CARD_5, PARTFUN1, FUNCT_2, FRMMOOR1, FRMFRM01, FRMCOP01,
+      FRMOPEN1, FRMADD06, FRMMUL04,
+      FRMCFN01;
+ notations TARSKI, XBOOLE_0, ZFMISC_1, SUBSET_1, SETFAM_1, ORDINAL1,
+      NUMBERS, MEMBERED, XCMPLX_0, XREAL_0, REAL_1, NAT_1, DOMAIN_1,
+      RELAT_1, REALSET1, FUNCT_1, PARTFUN1, RELSET_1, XXREAL_0, FUNCT_2,
+      FINSET_1, BINOP_1, STRUCT_0, METRIC_1, PRE_TOPC, TOPS_1, TOPS_2,
+      COMPTS_1, PCOMPS_1, CONNSP_2, RCOMP_1, BORSUK_1, COMPLEX1, TOPMETR,
+      LATTICES, FILTER_0, LATTICE2, FILTER_1, RELAT_2, ORDERS_1, ORDERS_2,
+      LATTICE3, FRMMOOR1, FRMFRM01, FRMCOP01, FRMOPEN1, FRMADD06, FRMMUL04,
+      FRMCFN01;
+ constructors SETFAM_1, REAL_1, COMPLEX1, RCOMP_1, REALSET1, TOPS_1,
+      TOPS_2, COMPTS_1, BORSUK_1, FINSET_1, MEMBERED, XXREAL_2, PCOMPS_1,
+      BINOP_1, BINOP_2, VALUED_0, TOPMETR, TARSKI, XBOOLE_0, ZFMISC_1,
+      SUBSET_1, RELAT_1, FUNCT_1, DOMAIN_1, ORDERS_2, LATTICE2, FILTER_1,
+      RELSET_1, FILTER_0, PARTFUN1, FUNCT_2, STRUCT_0, LATTICES, PRE_TOPC,
+      LATTICE3, FRMMOOR1, FRMFRM01, FRMCOP01, FRMOPEN1, FRMADD06, FRMMUL04,
+      FRMCFN01;
+ registrations XBOOLE_0, SUBSET_1, RELSET_1, XREAL_0, MEMBERED, REALSET1,
+      STRUCT_0, PRE_TOPC, TOPS_1, METRIC_1, METRIC_3, PCOMPS_1, XXREAL_2,
+      BORSUK_1, BINOP_2, VALUED_0, TOPMETR, RELAT_1, FUNCT_1, PARTFUN1,
+      FUNCT_2, LATTICES, ORDERS_2, LATTICE2, RELAT_2, LATTICE3, FRMMOOR1,
+      FRMCOP01, FRMOPEN1;
+ requirements NUMERALS, REAL, BOOLE, SUBSET, ARITHM;
+ definitions PRE_TOPC, TARSKI, TOPS_2, MEMBERED, XBOOLE_0, LATTICES,
+      RELAT_1, RELAT_2, ORDERS_2, STRUCT_0, LATTICE3, FUNCT_1, FUNCT_2,
+      ZFMISC_1, SETFAM_1, PCOMPS_1, FRMMOOR1, FRMFRM01, FRMCOP01,
+      FRMOPEN1, FRMADD06, FRMMUL04;
+ equalities STRUCT_0, BINOP_1, REALSET1, PCOMPS_1, METRIC_1, TOPMETR,
+      LATTICES;
+ expansions PRE_TOPC, TARSKI, TOPS_2, XBOOLE_0, LATTICES, RELAT_2,
+      ORDERS_2, LATTICE3;
+ theorems PRE_TOPC, TARSKI, TOPS_2, ZFMISC_1, XBOOLE_0, XBOOLE_1, FUNCT_1,
+      FUNCT_2, RELAT_1, LATTICES, TOPMETR, SETFAM_1, BINOP_1, XREAL_0,
+      ABSVALUE, XREAL_1, XXREAL_0, XCMPLX_1, COMPLEX1, PCOMPS_1, METRIC_1,
+      FRMMOOR1, FRMFRM01, FRMCOP01, FRMOPEN1, LATTICE3, XXREAL_1,
+      FRMADD06, FRMADD07, FRMADD10, FRMADD11, FRMADD12, FRMADD13,
+      FRMADD14, FRMMUL04, FRMMUL05, FRMMUL08, FRMMUL09, FRMMUL10,
+      FRMMUL11, FRMDST07, FRMADD02, FRMCOP02, FRMSUR01, FRMSUR02,
+      FRMSUR03, FRMCFN01, FRMSUR04, FRMISO01,
+      FRMMUL02;
+ schemes FUNCT_2, BINOP_1;
+
+begin
+
+theorem Th1:
+  for a, b, rho being Real st rho > 0
+  ex dl being Real st dl > 0 &
+    for a1, b1 being Real
+    st |.a - a1.| < dl & |.b - b1.| < dl
+    holds |.a * b - a1 * b1.| < rho
+proof
+  let a, b, rho be Real;
+  assume B2: rho > 0;
+  set K = |.b.| + |.a.| + 1;
+K0: 0 <= |.b.| by COMPLEX1:46;
+K1: 0 <= |.a.| by COMPLEX1:46;
+K2: 0 + 0 <= |.b.| + |.a.| by K0,K1,FRMADD02:3;
+K3a: 1 <= 1;
+K3: 0 + 0 + 1 <= K by K2,K3a,FRMADD02:3;
+K3c: 1 <= K by K3;
+K3d: 0 < 1;
+K4: 0 < K by K3c,K3d,FRMADD02:2;
+K5a: 0 <= K by K4;
+K5: 0 + 0 < K + K by K4,K5a,XREAL_1:8;
+K6: K + K <> 0 by K5;
+  set f1 = rho / (K + K);
+M1: f1 * (K + K) = rho by K6,XCMPLX_1:87;
+M2: 0 < f1
+  proof
+    assume not 0 < f1;
+    then N1: f1 <= 0;
+N2: 0 <= K + K by K5;
+N3: f1 * (K + K) <= 0 * (K + K) by N1,N2,XREAL_1:64;
+    thus contradiction by N3,M1,B2;
+  end;
+M0: 1 > 0;
+  consider dl being Real such that
+M3: dl > 0 and
+M4: dl <= 1 and
+M5: dl <= f1 by M0,M2,FRMADD02:5;
+M6: dl * K <= f1 * K by M5,K5a,XREAL_1:64;
+M7: 0 * K < f1 * K by M2,K4,XREAL_1:68;
+M7a: 0 < f1 * K by M7;
+M8: f1 * K <= f1 * K;
+M9: 0 + f1 * K < f1 * K + f1 * K by M7a,M8,XREAL_1:8;
+M10: f1 * K + f1 * K = rho by M1;
+M11: f1 * K < rho by M9,M10;
+  take dl;
+  thus dl > 0 by M3;
+  let a1, b1 be Real;
+  assume that
+G2: |.a - a1.| < dl and
+G3: |.b - b1.| < dl;
+G4: |.a * b - a1 * b1.| <= dl * (|.b.| + |.a.| + 1)
+      by M4,G2,G3,FRMMUL02:2;
+G5: dl * (|.b.| + |.a.| + 1) = dl * K;
+G6: |.a * b - a1 * b1.| <= dl * K by G4,G5;
+G7: |.a * b - a1 * b1.| <= f1 * K by G6,M6,XXREAL_0:2;
+  thus |.a * b - a1 * b1.| < rho by G7,M11,FRMADD02:1;
+end;
+
+theorem Th2:
+  for X being non empty TopSpace,
+      p, q, s being Function of X, R^1,
+      F, G being Function of the carrier of OpenLatt R^1,
+                             the carrier of OpenLatt X
+  st p is continuous & q is continuous &
+     (for x being Point of X, a, b being Real
+        st a = p.x & b = q.x holds s.x = a * b) &
+     (for U being Element of OpenLatt R^1 holds F.U = p"U) &
+     (for U being Element of OpenLatt R^1 holds G.U = q"U)
+  holds for V being Element of OpenLatt R^1 holds
+    FMult(OpenLatt X,F,G).V = s"V
+proof
+  let X be non empty TopSpace,
+      p, q, s be Function of X, R^1,
+      F, G be Function of the carrier of OpenLatt R^1,
+                          the carrier of OpenLatt X;
+  assume that
+A1: p is continuous and
+A2: q is continuous and
+A3: for x being Point of X, a, b being Real
+      st a = p.x & b = q.x holds s.x = a * b and
+A4: for U being Element of OpenLatt R^1 holds F.U = p"U and
+A5: for U being Element of OpenLatt R^1 holds G.U = q"U;
+A6: ex f being Function of X, R^1 st f is continuous &
+      for U being Element of OpenLatt R^1 holds F.U = f"U
+  proof
+    take p;
+    thus p is continuous by A1;
+    thus for U being Element of OpenLatt R^1 holds F.U = p"U by A4;
+  end;
+A7: ex f being Function of X, R^1 st f is continuous &
+      for U being Element of OpenLatt R^1 holds G.U = f"U
+  proof
+    take q;
+    thus q is continuous by A2;
+    thus for U being Element of OpenLatt R^1 holds G.U = q"U by A5;
+  end;
+A8: F in RealFn (OpenLatt X) by A6,FRMSUR04:3;
+A9: G in RealFn (OpenLatt X) by A7,FRMSUR04:3;
+A10: F is_SupInf_preserving by A8,FRMCFN01:1;
+A11: G is_SupInf_preserving by A9,FRMCFN01:1;
+A12: OpenLatt X is frame by FRMISO01:1;
+A13: for V being Element of OpenLatt R^1 holds
+      (for A, B being Element of OpenLatt R^1
+       st (for a, b being Real st a in A & b in B holds a * b in V)
+       holds F.A "/\" G.B [= FMult(OpenLatt X,F,G).V) &
+      (for r being Element of OpenLatt X
+       st (for A, B being Element of OpenLatt R^1
+           st (for a, b being Real st a in A & b in B holds a * b in V)
+           holds F.A "/\" G.B [= r)
+       holds FMult(OpenLatt X,F,G).V [= r) by A10,A11,A12,FRMMUL04:1;
+A14: the carrier of R^1 = REAL by TOPMETR:17;
+A15: dom p = the carrier of X by FUNCT_2:def 1;
+A16: dom q = the carrier of X by FUNCT_2:def 1;
+A17: dom s = the carrier of X by FUNCT_2:def 1;
+  let V be Element of OpenLatt R^1;
+  set P = FMult(OpenLatt X,F,G);
+  set Fam = { z where z is Element of OpenLatt X :
+    ex A, B being Element of OpenLatt R^1 st
+      (for a, b being Real st a in A & b in B holds a * b in V) &
+      z = F.A "/\" G.B };
+C1: Fam c= the carrier of OpenLatt X
+  proof
+    let y be object;
+    assume y in Fam;
+    then consider z being Element of OpenLatt X such that
+C2: y = z and
+    ex A, B being Element of OpenLatt R^1 st
+      (for a, b being Real st a in A & b in B holds a * b in V) &
+      z = F.A "/\" G.B;
+    thus y in the carrier of OpenLatt X by C2;
+  end;
+  reconsider Fam1 = Fam as Subset of OpenLatt X by C1;
+D2: for r being Element of OpenLatt X st Fam1 is_less_than r
+    holds P.V [= r
+  proof
+    let r be Element of OpenLatt X;
+    assume H1: Fam1 is_less_than r;
+    for A, B being Element of OpenLatt R^1
+      st (for a, b being Real st a in A & b in B holds a * b in V)
+      holds F.A "/\" G.B [= r
+    proof
+      let A, B be Element of OpenLatt R^1;
+      assume H2: for a, b being Real st a in A & b in B holds a * b in V;
+      reconsider w = F.A "/\" G.B as Element of OpenLatt X;
+H3:   ex A9, B9 being Element of OpenLatt R^1 st
+        (for a, b being Real st a in A9 & b in B9 holds a * b in V) &
+        w = F.A9 "/\" G.B9
+      proof
+        take A, B;
+        thus for a, b being Real st a in A & b in B holds a * b in V by H2;
+        thus w = F.A "/\" G.B;
+      end;
+H4:   w in Fam1 by H3;
+      thus F.A "/\" G.B [= r by H1,H4;
+    end;
+    hence P.V [= r by A13;
+  end;
+E0: for c being object holds c in P.V iff c in s"V
+  proof
+    let c be object;
+    hereby
+      assume D1: c in P.V;
+      consider z being Element of OpenLatt X such that
+D3:   z in Fam1 and
+D4:   c in z by D1,D2,FRMSUR01:1;
+      consider w being Element of OpenLatt X such that
+D5:   z = w and
+D6:   ex A, B being Element of OpenLatt R^1 st
+        (for a, b being Real st a in A & b in B holds a * b in V) &
+        w = F.A "/\" G.B by D3;
+      consider A, B being Element of OpenLatt R^1 such that
+D7:   for a, b being Real st a in A & b in B holds a * b in V and
+D8:   w = F.A "/\" G.B by D6;
+D9:   F.A "/\" G.B = F.A /\ G.B by FRMOPEN1:3;
+D10:  c in F.A /\ G.B by D4,D5,D8,D9;
+D11:  c in F.A & c in G.B by D10,XBOOLE_0:def 4;
+D12:  c in p"A by D11,A4;
+D13:  c in q"B by D11,A5;
+D14:  c in dom p & p.c in A by D12,FUNCT_1:def 7;
+D15:  c in dom q & q.c in B by D13,FUNCT_1:def 7;
+      reconsider c1 = c as Point of X by D14,A15;
+E1:   p.c1 in the carrier of R^1;
+E2:   q.c1 in the carrier of R^1;
+      reconsider a = p.c1 as Real by E1,A14;
+      reconsider b = q.c1 as Real by E2,A14;
+E3:   a in A by D14;
+E4:   b in B by D15;
+E5:   a * b in V by D7,E3,E4;
+E6:   s.c1 = a * b by A3;
+E7:   s.c1 in V by E5,E6;
+E8:   c in dom s by D14,A15,A17;
+      thus c in s"V by E7,E8,FUNCT_1:def 7;
+    end;
+    assume F1: c in s"V;
+F2: c in dom s & s.c in V by F1,FUNCT_1:def 7;
+    reconsider c1 = c as Point of X by F2,A17;
+F3: p.c1 in the carrier of R^1;
+F4: q.c1 in the carrier of R^1;
+    reconsider a = p.c1 as Real by F3,A14;
+    reconsider b = q.c1 as Real by F4,A14;
+F5: s.c1 = a * b by A3;
+F6: a * b in V by F2,F5;
+    consider rho being Real such that
+F7: rho > 0 and
+F8: for t being Real st |.(a * b) - t.| < rho holds t in V
+      by F6,FRMADD02:8;
+    consider e being Real such that
+F9: e > 0 and
+F10: for a1, b1 being Real
+       st |.a - a1.| < e & |.b - b1.| < e
+       holds |.a * b - a1 * b1.| < rho by F7,Th1;
+    consider A being Element of OpenLatt R^1 such that
+G1: for t being Real holds t in A iff |.a - t.| < e by F9,FRMADD02:7;
+    consider B being Element of OpenLatt R^1 such that
+G2: for t being Real holds t in B iff |.b - t.| < e by F9,FRMADD02:7;
+G3: for a1, b1 being Real st a1 in A & b1 in B holds a1 * b1 in V
+    proof
+      let a1, b1 be Real;
+      assume that
+H1:   a1 in A and
+H2:   b1 in B;
+H3:   |.a - a1.| < e by G1,H1;
+H4:   |.b - b1.| < e by G2,H2;
+H5:   |.a * b - a1 * b1.| < rho by F10,H3,H4;
+      thus a1 * b1 in V by F8,H5;
+    end;
+K1: a - a = 0;
+K2: |.a - a.| = |.0.| by K1;
+K3: |.0.| = 0 by ABSVALUE:2;
+K4: |.a - a.| < e by K2,K3,F9;
+K5: a in A by G1,K4;
+K6: b - b = 0;
+K7: |.b - b.| = |.0.| by K6;
+K8: |.b - b.| < e by K7,K3,F9;
+K9: b in B by G2,K8;
+L1: F.A "/\" G.B [= P.V by G3,A13;
+L2: F.A "/\" G.B c= P.V by L1,FRMOPEN1:4;
+L3: c in dom p by F2,A15,A17;
+L4: c in dom q by F2,A16,A17;
+L5: c in p"A by L3,K5,FUNCT_1:def 7;
+L6: c in q"B by L4,K9,FUNCT_1:def 7;
+L7: c in F.A by L5,A4;
+L8: c in G.B by L6,A5;
+L9: c in F.A /\ G.B by L7,L8,XBOOLE_0:def 4;
+L10: F.A "/\" G.B = F.A /\ G.B by FRMOPEN1:3;
+    thus c in P.V by L2,L9,L10;
+  end;
+  thus P.V = s"V by E0,TARSKI:2;
+end;

@@ -1,0 +1,327 @@
+::  FRMDST01 - General bi-closed sets of a binary function phi, the tube
+::  lemma for phi, and the uniform margin lemma for continuous phi.
+::  Part of the pointfree ring project.
+::
+::  Imports FRMADD01-02, FRMBOX01 (theorems only).
+
+environ
+
+ vocabularies NUMBERS, REAL_1, XBOOLE_0, PRE_TOPC, SETFAM_1, STRUCT_0,
+      TARSKI, SUBSET_1, RCOMP_1, RELAT_1, CONNSP_2, TOPS_1, FUNCT_1,
+      ORDINAL2, METRIC_1, CARD_1, XXREAL_0, ARYTM_3, REALSET1, ZFMISC_1,
+      XXREAL_1, COMPLEX1, ARYTM_1, PCOMPS_1, FINSET_1, BORSUK_1, TOPMETR,
+      MEMBERED, FUNCT_7, LATTICES, BINOP_1, EQREL_1, PBOOLE, FILTER_1,
+      ORDERS_1, RELAT_2, ORDERS_2, REWRITE1, FILTER_0, XBOOLEAN, LATTICE3,
+      FUNCOP_1, CARD_5, PARTFUN1, FUNCT_2, FRMMOOR1, FRMFRM01, FRMCOP01,
+      FRMOPEN1;
+ notations TARSKI, XBOOLE_0, ZFMISC_1, SUBSET_1, SETFAM_1, ORDINAL1,
+      NUMBERS, MEMBERED, XCMPLX_0, XREAL_0, REAL_1, NAT_1, DOMAIN_1,
+      RELAT_1, REALSET1, FUNCT_1, PARTFUN1, RELSET_1, XXREAL_0, FUNCT_2,
+      FINSET_1, BINOP_1, STRUCT_0, METRIC_1, PRE_TOPC, TOPS_1, TOPS_2,
+      COMPTS_1, PCOMPS_1, CONNSP_2, RCOMP_1, BORSUK_1, COMPLEX1, TOPMETR,
+      LATTICES, FILTER_0, LATTICE2, FILTER_1, RELAT_2, ORDERS_1, ORDERS_2,
+      LATTICE3, FRMMOOR1, FRMFRM01, FRMCOP01, FRMOPEN1;
+ constructors SETFAM_1, REAL_1, COMPLEX1, RCOMP_1, REALSET1, TOPS_1,
+      TOPS_2, COMPTS_1, BORSUK_1, FINSET_1, MEMBERED, XXREAL_2, PCOMPS_1,
+      BINOP_1, BINOP_2, VALUED_0, TOPMETR, TARSKI, XBOOLE_0, ZFMISC_1,
+      SUBSET_1, RELAT_1, FUNCT_1, DOMAIN_1, ORDERS_2, LATTICE2, FILTER_1,
+      RELSET_1, FILTER_0, PARTFUN1, FUNCT_2, STRUCT_0, LATTICES, PRE_TOPC,
+      LATTICE3, FRMMOOR1, FRMFRM01, FRMCOP01, FRMOPEN1;
+ registrations XBOOLE_0, SUBSET_1, RELSET_1, XREAL_0, MEMBERED, REALSET1,
+      STRUCT_0, PRE_TOPC, TOPS_1, METRIC_1, METRIC_3, PCOMPS_1, XXREAL_2,
+      BORSUK_1, BINOP_2, VALUED_0, TOPMETR, RELAT_1, FUNCT_1, PARTFUN1,
+      FUNCT_2, LATTICES, ORDERS_2, LATTICE2, RELAT_2, LATTICE3, FRMMOOR1,
+      FRMCOP01, FRMOPEN1;
+ requirements NUMERALS, REAL, BOOLE, SUBSET, ARITHM;
+ definitions PRE_TOPC, TARSKI, TOPS_2, MEMBERED, XBOOLE_0, LATTICES,
+      RELAT_1, RELAT_2, ORDERS_2, STRUCT_0, LATTICE3, FUNCT_1, FUNCT_2,
+      ZFMISC_1, SETFAM_1, PCOMPS_1, FRMMOOR1, FRMFRM01, FRMCOP01,
+      FRMOPEN1;
+ equalities STRUCT_0, BINOP_1, REALSET1, PCOMPS_1, METRIC_1, TOPMETR,
+      LATTICES;
+ expansions PRE_TOPC, TARSKI, TOPS_2, XBOOLE_0, LATTICES, RELAT_2,
+      ORDERS_2, LATTICE3;
+ theorems PRE_TOPC, TARSKI, TOPS_2, ZFMISC_1, XBOOLE_0, XBOOLE_1, FUNCT_1,
+      FUNCT_2, RELAT_1, LATTICES, TOPMETR, SETFAM_1, BINOP_1, XREAL_0,
+      ABSVALUE, XREAL_1, XXREAL_0, XCMPLX_1, COMPLEX1, PCOMPS_1, METRIC_1,
+      FRMMOOR1, FRMFRM01, FRMCOP01, FRMOPEN1, LATTICE3, XXREAL_1,
+      FRMCOP04, FRMADD01, FRMADD02, FRMBOX01;
+ schemes FUNCT_2, BINOP_1;
+
+begin
+
+theorem Th1:
+  for phi being Function of [:REAL,REAL:], REAL,
+      V being Element of OpenLatt R^1
+  ex D being Subset of [:the carrier of OpenLatt R^1,
+    the carrier of OpenLatt R^1:] st
+    D is_BiClosed_wrt OpenLatt R^1, OpenLatt R^1 &
+    for A, B being Element of OpenLatt R^1 holds
+      [A,B] in D iff
+        for s, u being Real st s in A & u in B holds phi.(s,u) in V
+proof
+  let phi be Function of [:REAL,REAL:], REAL,
+      V be Element of OpenLatt R^1;
+  set D = { [A,B] where A is Element of OpenLatt R^1,
+            B is Element of OpenLatt R^1 :
+            for s, u being Real st s in A & u in B holds phi.(s,u) in V };
+A2: D c= [:the carrier of OpenLatt R^1,
+    the carrier of OpenLatt R^1:]
+  proof
+    let q be object;
+    assume q in D;
+    then consider A, B being Element of OpenLatt R^1 such that
+B1: q = [A,B] and
+B2: for s, u being Real st s in A & u in B holds phi.(s,u) in V;
+    thus q in [:the carrier of OpenLatt R^1,
+    the carrier of OpenLatt R^1:] by B1,ZFMISC_1:87;
+  end;
+  D in bool [:the carrier of OpenLatt R^1,
+    the carrier of OpenLatt R^1:] by A2,ZFMISC_1:def 1;
+  then reconsider D1 = D as Subset of [:the carrier of OpenLatt R^1,
+    the carrier of OpenLatt R^1:];
+A1: for A, B being Element of OpenLatt R^1 holds
+      [A,B] in D1 iff
+        for s, u being Real st s in A & u in B holds phi.(s,u) in V
+  proof
+    let A, B be Element of OpenLatt R^1;
+    hereby
+      assume [A,B] in D1;
+      then consider A9, B9 being Element of OpenLatt R^1 such that
+B1:   [A,B] = [A9,B9] and
+B2:   for s, u being Real st s in A9 & u in B9 holds phi.(s,u) in V;
+B3:   A = A9 & B = B9 by B1,FRMCOP04:1;
+      thus for s, u being Real st s in A & u in B holds phi.(s,u) in V
+        by B2,B3;
+    end;
+    assume for s, u being Real st s in A & u in B holds phi.(s,u) in V;
+    hence [A,B] in D1;
+  end;
+K1: for a, a9 being Element of OpenLatt R^1,
+        b, b9 being Element of OpenLatt R^1 st
+      [a,b] in D1 & a9 [= a & b9 [= b holds [a9,b9] in D1
+  proof
+    let a, a9 be Element of OpenLatt R^1, b, b9 be Element of OpenLatt R^1;
+    assume that
+C1: [a,b] in D1 and
+C2: a9 [= a and
+C3: b9 [= b;
+C4: a9 c= a by C2,FRMOPEN1:4;
+C5: b9 c= b by C3,FRMOPEN1:4;
+C6: for s, u being Real st s in a & u in b holds phi.(s,u) in V by C1,A1;
+    for s, u being Real st s in a9 & u in b9 holds phi.(s,u) in V
+    proof
+      let s, u be Real;
+      assume that
+C7:   s in a9 and
+C8:   u in b9;
+C9:   s in a by C4,C7;
+C10:  u in b by C5,C8;
+      thus phi.(s,u) in V by C6,C9,C10;
+    end;
+    hence [a9,b9] in D1 by A1;
+  end;
+K2: for b being Element of OpenLatt R^1, X being Subset of OpenLatt R^1,
+        a being Element of OpenLatt R^1 st
+      X is_less_than a &
+      (for r being Element of OpenLatt R^1 st X is_less_than r holds a [= r) &
+      (for x being Element of OpenLatt R^1 st x in X holds [x,b] in D1)
+    holds [a,b] in D1
+  proof
+    let b be Element of OpenLatt R^1, X be Subset of OpenLatt R^1,
+        a be Element of OpenLatt R^1;
+    assume that
+C1: X is_less_than a and
+C2: for r being Element of OpenLatt R^1 st X is_less_than r holds a [= r and
+C3: for x being Element of OpenLatt R^1 st x in X holds [x,b] in D1;
+C4: for c being object st c in a holds
+      ex x being Element of OpenLatt R^1 st x in X & c in x by C2,FRMADD01:1;
+    for s, u being Real st s in a & u in b holds phi.(s,u) in V
+    proof
+      let s, u be Real;
+      assume that
+C5:   s in a and
+C6:   u in b;
+      consider x being Element of OpenLatt R^1 such that
+C7:   x in X and
+C8:   s in x by C4,C5;
+C9:   [x,b] in D1 by C3,C7;
+C10:  for s1, u1 being Real st s1 in x & u1 in b holds phi.(s1,u1) in V
+        by C9,A1;
+      thus phi.(s,u) in V by C6,C8,C10;
+    end;
+    hence [a,b] in D1 by A1;
+  end;
+K3: for a being Element of OpenLatt R^1, Y being Subset of OpenLatt R^1,
+        b being Element of OpenLatt R^1 st
+      Y is_less_than b &
+      (for r being Element of OpenLatt R^1 st Y is_less_than r holds b [= r) &
+      (for y being Element of OpenLatt R^1 st y in Y holds [a,y] in D1)
+    holds [a,b] in D1
+  proof
+    let a be Element of OpenLatt R^1, Y be Subset of OpenLatt R^1,
+        b be Element of OpenLatt R^1;
+    assume that
+C1: Y is_less_than b and
+C2: for r being Element of OpenLatt R^1 st Y is_less_than r holds b [= r and
+C3: for y being Element of OpenLatt R^1 st y in Y holds [a,y] in D1;
+C4: for c being object st c in b holds
+      ex y being Element of OpenLatt R^1 st y in Y & c in y by C2,FRMADD01:1;
+    for s, u being Real st s in a & u in b holds phi.(s,u) in V
+    proof
+      let s, u be Real;
+      assume that
+C5:   s in a and
+C6:   u in b;
+      consider y being Element of OpenLatt R^1 such that
+C7:   y in Y and
+C8:   u in y by C4,C6;
+C9:   [a,y] in D1 by C3,C7;
+C10:  for s1, u1 being Real st s1 in a & u1 in y holds phi.(s1,u1) in V
+        by C9,A1;
+      thus phi.(s,u) in V by C5,C8,C10;
+    end;
+    hence [a,b] in D1 by A1;
+  end;
+  take D1;
+  thus D1 is_BiClosed_wrt OpenLatt R^1, OpenLatt R^1
+    by K1,K2,K3,FRMCOP01:def 1;
+  thus for A, B being Element of OpenLatt R^1 holds
+      [A,B] in D1 iff
+        for s, u being Real st s in A & u in B holds phi.(s,u) in V by A1;
+end;
+
+
+theorem Th2:
+  for phi being Function of [:REAL,REAL:], REAL,
+      V being Element of OpenLatt R^1, a, b, y0 being Real
+  st a <= b &
+     (for x being Real st a <= x & x <= b holds
+        ex P, Q being Element of OpenLatt R^1 st
+          x in P & y0 in Q &
+          for s, u being Real st s in P & u in Q holds phi.(s,u) in V)
+  ex Q0 being Element of OpenLatt R^1 st y0 in Q0 &
+    for x, u being Real st a <= x & x <= b & u in Q0 holds phi.(x,u) in V
+proof
+  let phi be Function of [:REAL,REAL:], REAL,
+      V be Element of OpenLatt R^1, a, b, y0 be Real;
+  assume that
+A1: a <= b and
+A2: for x being Real st a <= x & x <= b holds
+      ex P, Q being Element of OpenLatt R^1 st
+        x in P & y0 in Q &
+        for s, u being Real st s in P & u in Q holds phi.(s,u) in V;
+  consider D being Subset of [:the carrier of OpenLatt R^1,
+    the carrier of OpenLatt R^1:] such that
+A3: D is_BiClosed_wrt OpenLatt R^1, OpenLatt R^1 and
+A4: for A, B being Element of OpenLatt R^1 holds
+      [A,B] in D iff
+        for s, u being Real st s in A & u in B holds phi.(s,u) in V
+    by Th1;
+A5: for x being Real st a <= x & x <= b holds
+      ex P, Q being Element of OpenLatt R^1 st
+        x in P & y0 in Q & [P,Q] in D
+  proof
+    let x be Real;
+    assume B1: a <= x & x <= b;
+    consider P, Q being Element of OpenLatt R^1 such that
+B2: x in P and
+B3: y0 in Q and
+B4: for s, u being Real st s in P & u in Q holds phi.(s,u) in V
+      by A2,B1;
+    take P, Q;
+    thus x in P by B2;
+    thus y0 in Q by B3;
+    thus [P,Q] in D by B4,A4;
+  end;
+  consider Q0 being Element of OpenLatt R^1 such that
+A6: y0 in Q0 and
+A7: for x being Real st a <= x & x <= b holds
+      ex P being Element of OpenLatt R^1 st x in P & [P,Q0] in D
+    by A1,A3,A5,FRMBOX01:3;
+  take Q0;
+  thus y0 in Q0 by A6;
+  let x, u be Real;
+  assume that
+C1: a <= x and
+C2: x <= b and
+C3: u in Q0;
+  consider P being Element of OpenLatt R^1 such that
+C4: x in P and
+C5: [P,Q0] in D by A7,C1,C2;
+C6: for s, u9 being Real st s in P & u9 in Q0 holds phi.(s,u9) in V
+    by C5,A4;
+  thus phi.(x,u) in V by C4,C3,C6;
+end;
+
+theorem Th3:
+  for phi being Function of [:REAL,REAL:], REAL
+  st (for s0, u0 being Real, x being Element of OpenLatt R^1
+      st phi.(s0,u0) in x
+      ex dl being Real st dl > 0 &
+        for s, u being Real st |.s0 - s.| < dl & |.u0 - u.| < dl
+        holds phi.(s,u) in x)
+  for V being Element of OpenLatt R^1, a, b, y0 being Real
+  st a <= b & (for x being Real st a <= x & x <= b holds phi.(x,y0) in V)
+  ex rho being Real st rho > 0 &
+    for x, u being Real st a <= x & x <= b & |.y0 - u.| < rho
+    holds phi.(x,u) in V
+proof
+  let phi be Function of [:REAL,REAL:], REAL;
+  assume A0: for s0, u0 being Real, x being Element of OpenLatt R^1
+      st phi.(s0,u0) in x
+      ex dl being Real st dl > 0 &
+        for s, u being Real st |.s0 - s.| < dl & |.u0 - u.| < dl
+        holds phi.(s,u) in x;
+  let V be Element of OpenLatt R^1, a, b, y0 be Real;
+  assume that
+A1: a <= b and
+A2: for x being Real st a <= x & x <= b holds phi.(x,y0) in V;
+A3: for x being Real st a <= x & x <= b holds
+      ex P, Q being Element of OpenLatt R^1 st
+        x in P & y0 in Q &
+        for s, u being Real st s in P & u in Q holds phi.(s,u) in V
+  proof
+    let x be Real;
+    assume B1: a <= x & x <= b;
+B2: phi.(x,y0) in V by A2,B1;
+    consider dl being Real such that
+B3: dl > 0 and
+B4: for s, u being Real st |.x - s.| < dl & |.y0 - u.| < dl
+      holds phi.(s,u) in V by B2,A0;
+    consider P being Element of OpenLatt R^1 such that
+B5: for r being Real holds r in P iff |.x - r.| < dl by B3,FRMADD02:7;
+    consider Q being Element of OpenLatt R^1 such that
+B6: for r being Real holds r in Q iff |.y0 - r.| < dl by B3,FRMADD02:7;
+    take P, Q;
+B6a: x - x = 0;
+B7: |.x - x.| = 0 by B6a,ABSVALUE:2;
+B8: |.x - x.| < dl by B7,B3;
+    thus x in P by B8,B5;
+B8a: y0 - y0 = 0;
+B9: |.y0 - y0.| = 0 by B8a,ABSVALUE:2;
+B10: |.y0 - y0.| < dl by B9,B3;
+    thus y0 in Q by B10,B6;
+    let s, u be Real;
+    assume C1: s in P & u in Q;
+C2: |.x - s.| < dl by C1,B5;
+C3: |.y0 - u.| < dl by C1,B6;
+    thus phi.(s,u) in V by C2,C3,B4;
+  end;
+  consider Q0 being Element of OpenLatt R^1 such that
+A4: y0 in Q0 and
+A5: for x, u being Real st a <= x & x <= b & u in Q0 holds phi.(x,u) in V
+    by A1,A3,Th2;
+  consider rho being Real such that
+A6: rho > 0 and
+A7: for r being Real st |.y0 - r.| < rho holds r in Q0 by A4,FRMADD02:8;
+  take rho;
+  thus rho > 0 by A6;
+  let x, u be Real;
+  assume that
+D1: a <= x and
+D2: x <= b and
+D3: |.y0 - u.| < rho;
+D4: u in Q0 by D3,A7;
+  thus phi.(x,u) in V by D1,D2,D4,A5;
+end;

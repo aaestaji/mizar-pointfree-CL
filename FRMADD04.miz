@@ -1,0 +1,315 @@
+::  FRMADD04 - The addition map O(R) -> O(R) (+) O(R) preserves joins,
+::  meets and top (so it is a frame homomorphism).
+::
+::  Imports FRMADD01, FRMADD02, FRMADD03 (theorems only).
+
+environ
+
+ vocabularies NUMBERS, REAL_1, XBOOLE_0, PRE_TOPC, SETFAM_1, STRUCT_0,
+      TARSKI, SUBSET_1, RCOMP_1, RELAT_1, CONNSP_2, TOPS_1, FUNCT_1,
+      ORDINAL2, METRIC_1, CARD_1, XXREAL_0, ARYTM_3, REALSET1, ZFMISC_1,
+      XXREAL_1, COMPLEX1, ARYTM_1, PCOMPS_1, FINSET_1, BORSUK_1, TOPMETR,
+      MEMBERED, FUNCT_7, LATTICES, BINOP_1, EQREL_1, PBOOLE, FILTER_1,
+      ORDERS_1, RELAT_2, ORDERS_2, REWRITE1, FILTER_0, XBOOLEAN, LATTICE3,
+      FUNCOP_1, CARD_5, PARTFUN1, FUNCT_2, FRMMOOR1, FRMFRM01, FRMCOP01,
+      FRMOPEN1;
+ notations TARSKI, XBOOLE_0, ZFMISC_1, SUBSET_1, SETFAM_1, ORDINAL1,
+      NUMBERS, MEMBERED, XCMPLX_0, XREAL_0, REAL_1, NAT_1, DOMAIN_1,
+      RELAT_1, REALSET1, FUNCT_1, PARTFUN1, RELSET_1, XXREAL_0, FUNCT_2,
+      FINSET_1, BINOP_1, STRUCT_0, METRIC_1, PRE_TOPC, TOPS_1, TOPS_2,
+      COMPTS_1, PCOMPS_1, CONNSP_2, RCOMP_1, BORSUK_1, COMPLEX1, TOPMETR,
+      LATTICES, FILTER_0, LATTICE2, FILTER_1, RELAT_2, ORDERS_1, ORDERS_2,
+      LATTICE3, FRMMOOR1, FRMFRM01, FRMCOP01, FRMOPEN1;
+ constructors SETFAM_1, REAL_1, COMPLEX1, RCOMP_1, REALSET1, TOPS_1,
+      TOPS_2, COMPTS_1, BORSUK_1, FINSET_1, MEMBERED, XXREAL_2, PCOMPS_1,
+      BINOP_1, BINOP_2, VALUED_0, TOPMETR, TARSKI, XBOOLE_0, ZFMISC_1,
+      SUBSET_1, RELAT_1, FUNCT_1, DOMAIN_1, ORDERS_2, LATTICE2, FILTER_1,
+      RELSET_1, FILTER_0, PARTFUN1, FUNCT_2, STRUCT_0, LATTICES, PRE_TOPC,
+      LATTICE3, FRMMOOR1, FRMFRM01, FRMCOP01, FRMOPEN1;
+ registrations XBOOLE_0, SUBSET_1, RELSET_1, XREAL_0, MEMBERED, REALSET1,
+      STRUCT_0, PRE_TOPC, TOPS_1, METRIC_1, METRIC_3, PCOMPS_1, XXREAL_2,
+      BORSUK_1, BINOP_2, VALUED_0, TOPMETR, RELAT_1, FUNCT_1, PARTFUN1,
+      FUNCT_2, LATTICES, ORDERS_2, LATTICE2, RELAT_2, LATTICE3, FRMMOOR1,
+      FRMCOP01, FRMOPEN1;
+ requirements NUMERALS, REAL, BOOLE, SUBSET, ARITHM;
+ definitions PRE_TOPC, TARSKI, TOPS_2, MEMBERED, XBOOLE_0, LATTICES,
+      RELAT_1, RELAT_2, ORDERS_2, STRUCT_0, LATTICE3, FUNCT_1, FUNCT_2,
+      ZFMISC_1, SETFAM_1, PCOMPS_1, FRMMOOR1, FRMFRM01, FRMCOP01,
+      FRMOPEN1;
+ equalities STRUCT_0, BINOP_1, REALSET1, PCOMPS_1, METRIC_1, TOPMETR,
+      LATTICES;
+ expansions PRE_TOPC, TARSKI, TOPS_2, XBOOLE_0, LATTICES, RELAT_2,
+      ORDERS_2, LATTICE3;
+ theorems PRE_TOPC, TARSKI, TOPS_2, ZFMISC_1, XBOOLE_0, XBOOLE_1, FUNCT_1,
+      FUNCT_2, RELAT_1, LATTICES, TOPMETR, SETFAM_1, BINOP_1, XREAL_0,
+      ABSVALUE, XREAL_1, XXREAL_0, XCMPLX_1, COMPLEX1, PCOMPS_1, METRIC_1,
+      FRMMOOR1, FRMFRM01, FRMCOP01, FRMOPEN1, LATTICE3, XXREAL_1,
+      FRMCOP04, FRMADD01, FRMADD02, FRMADD03;
+ schemes FUNCT_2, BINOP_1;
+
+begin
+
+theorem Th1:
+  for rho being Real st rho > 0
+  ex e being Real st e > 0 & e < rho
+proof
+  let rho be Real;
+  assume A1: rho > 0;
+  consider e being Real such that
+A2: e > 0 and
+A3: e + e + e + e < rho by A1,FRMADD02:4;
+B0: 0 <= e by A2;
+B1: 0 + 0 <= e + e by B0,FRMADD02:3;
+B2: 0 <= e + e by B1;
+B3: 0 + 0 <= (e + e) + e by B2,B0,FRMADD02:3;
+B4: 0 <= (e + e) + e by B3;
+B5: e <= e;
+B6: e + 0 <= e + ((e + e) + e) by B5,B4,FRMADD02:3;
+B7: e + ((e + e) + e) = e + e + e + e;
+B8: e <= e + e + e + e by B6,B7;
+  take e;
+  thus e > 0 by A2;
+  thus e < rho by B8,A3,FRMADD02:1;
+end;
+
+:: Key lemma: boxes below a cover are enough.
+
+theorem Th2:
+  for S being Subset of [:the carrier of OpenLatt R^1,
+    the carrier of OpenLatt R^1:]
+  st S is_BiClosed_wrt OpenLatt R^1, OpenLatt R^1
+  for X being Subset of OpenLatt R^1
+  st (for x being Element of OpenLatt R^1 st x in X holds
+        for A, B being Element of OpenLatt R^1
+        st (for s, u being Real st s in A & u in B holds s + u in x)
+        holds [A,B] in S)
+  for A, B being Element of OpenLatt R^1
+  st (for s, u being Real st s in A & u in B holds
+        ex x being Element of OpenLatt R^1 st x in X & s + u in x)
+  holds [A,B] in S
+proof
+  let S be Subset of [:the carrier of OpenLatt R^1,
+    the carrier of OpenLatt R^1:];
+  assume A1: S is_BiClosed_wrt OpenLatt R^1, OpenLatt R^1;
+  let X be Subset of OpenLatt R^1;
+  assume A2: for x being Element of OpenLatt R^1 st x in X holds
+        for A, B being Element of OpenLatt R^1
+        st (for s, u being Real st s in A & u in B holds s + u in x)
+        holds [A,B] in S;
+  let A, B be Element of OpenLatt R^1;
+  assume A3: for s, u being Real st s in A & u in B holds
+        ex x being Element of OpenLatt R^1 st x in X & s + u in x;
+J1: for y being Real st y in B holds
+      ex Q being Element of OpenLatt R^1 st y in Q & Q c= B & [A,Q] in S
+  proof
+    let y be Real;
+    assume Y1: y in B;
+    consider rho2 being Real such that
+Y2: rho2 > 0 and
+Y3: for r being Real st |.y - r.| < rho2 holds r in B by Y1,FRMADD02:8;
+    consider e2 being Real such that
+Y4: e2 > 0 and
+Y5: e2 < rho2 by Y2,Th1;
+Y5a: e2 <= rho2 by Y5;
+    consider Q being Element of OpenLatt R^1 such that
+Y6: for r being Real holds r in Q iff |.y - r.| < e2 by Y4,FRMADD02:7;
+    take Q;
+Y7: y - y = 0 by XCMPLX_1:14;
+    |.y - y.| = 0 by Y7,ABSVALUE:2;
+    then |.y - y.| < e2 by Y4;
+    hence y in Q by Y6;
+    thus Q c= B
+    proof
+      let c be object;
+      assume Y8: c in Q;
+      consider cr being Real such that
+Y9:   cr = c by Y8,FRMADD03:5;
+Y10:  |.y - cr.| < e2 by Y8,Y9,Y6;
+Y11:  |.y - cr.| < rho2 by Y10,Y5a,FRMADD02:2;
+      thus c in B by Y9,Y11,Y3;
+    end;
+J2: for x being Real st x in A holds
+      ex P being Element of OpenLatt R^1 st x in P & P c= A & [P,Q] in S
+    proof
+      let x be Real;
+      assume X1: x in A;
+      consider rho1 being Real such that
+X2:   rho1 > 0 and
+X3:   for r being Real st |.x - r.| < rho1 holds r in A by X1,FRMADD02:8;
+      consider e1 being Real such that
+X4:   e1 > 0 and
+X5:   e1 < rho1 by X2,Th1;
+X5a:  e1 <= rho1 by X5;
+      consider P being Element of OpenLatt R^1 such that
+X6:   for r being Real holds r in P iff |.x - r.| < e1
+        by X4,FRMADD02:7;
+      take P;
+X7:   x - x = 0 by XCMPLX_1:14;
+      |.x - x.| = 0 by X7,ABSVALUE:2;
+      then |.x - x.| < e1 by X4;
+      hence x in P by X6;
+      thus P c= A
+      proof
+        let c be object;
+        assume X8: c in P;
+        consider cr being Real such that
+X9:     cr = c by X8,FRMADD03:5;
+X10:    |.x - cr.| < e1 by X8,X9,X6;
+X11:    |.x - cr.| < rho1 by X10,X5a,FRMADD02:2;
+        thus c in A by X9,X11,X3;
+      end;
+Z1:   for s being Real st |.x - s.| <= e1 holds s in A
+      proof
+        let s be Real;
+        assume Z2: |.x - s.| <= e1;
+        |.x - s.| < rho1 by Z2,X5,FRMADD02:1;
+        hence s in A by X3;
+      end;
+Z3:   for u being Real st |.y - u.| <= e2 holds u in B
+      proof
+        let u be Real;
+        assume Z4: |.y - u.| <= e2;
+        |.y - u.| < rho2 by Z4,Y5,FRMADD02:1;
+        hence u in B by Y3;
+      end;
+      thus [P,Q] in S by A1,A2,X4,Y4,Z1,Z3,A3,X6,Y6,FRMADD03:6;
+    end;
+    thus [A,Q] in S by A1,J2,FRMADD02:11;
+  end;
+  thus [A,B] in S by A1,J1,FRMADD02:12;
+end;
+
+:: The addition map preserves arbitrary joins, binary meets and top.
+
+theorem Th3:
+  ex t being Function of the carrier of OpenLatt R^1,
+      the carrier of MooreLatt([:the carrier of OpenLatt R^1,
+      the carrier of OpenLatt R^1:],
+      CopFam(OpenLatt R^1, OpenLatt R^1)) st
+    t is_SupInf_preserving &
+    for V, A, B being Element of OpenLatt R^1 holds
+      [A,B] in t.V iff
+        for s, u being Real st s in A & u in B holds s + u in V
+proof
+  set C = MooreLatt([:the carrier of OpenLatt R^1,
+      the carrier of OpenLatt R^1:],
+      CopFam(OpenLatt R^1, OpenLatt R^1));
+  consider t being Function of the carrier of OpenLatt R^1,
+      the carrier of C such that
+At: for V, A, B being Element of OpenLatt R^1 holds
+      [A,B] in t.V iff
+        for s, u being Real st s in A & u in B holds s + u in V
+    by FRMADD01:4;
+Ad: dom t = the carrier of OpenLatt R^1 by FUNCT_2:def 1;
+P1: for X being Subset of OpenLatt R^1, a being Element of OpenLatt R^1
+    st X is_less_than a &
+       (for r being Element of OpenLatt R^1 st X is_less_than r holds a [= r)
+    holds (t.:X) is_less_than (t.a) &
+      (for sC being Element of C
+       st (t.:X) is_less_than sC holds (t.a) [= sC)
+  proof
+    let X be Subset of OpenLatt R^1, a be Element of OpenLatt R^1;
+    assume that
+C1: X is_less_than a and
+C2: for r being Element of OpenLatt R^1 st X is_less_than r holds a [= r;
+    reconsider ta = t.a as Element of C;
+    thus (t.:X) is_less_than (t.a)
+    proof
+      let q be Element of C;
+      assume q in t.:X;
+      then consider x being object such that
+D1:   x in dom t and
+D2:   x in X and
+D3:   q = t.x by FUNCT_1:def 6;
+      reconsider x1 = x as Element of OpenLatt R^1 by D1,Ad;
+D4:   x1 [= a by C1,D2;
+D5:   x1 c= a by D4,FRMOPEN1:4;
+      q c= ta
+      proof
+        let z be object;
+        assume D6: z in q;
+        consider A, B being Element of OpenLatt R^1 such that
+D7:     z = [A,B] by D6,FRMADD01:2;
+D8:     [A,B] in t.x1 by D3,D6,D7;
+D9:     for s, u being Real st s in A & u in B holds s + u in x1
+          by D8,At;
+D10:    for s, u being Real st s in A & u in B holds s + u in a
+        proof
+          let s, u be Real;
+          assume that
+E1:       s in A and
+E2:       u in B;
+          s + u in x1 by D9,E1,E2;
+          hence s + u in a by D5;
+        end;
+        [A,B] in t.a by D10,At;
+        hence z in ta by D7;
+      end;
+      hence q [= t.a by FRMMOOR1:4;
+    end;
+    let sC be Element of C;
+    assume F1: (t.:X) is_less_than sC;
+    consider s1 being Subset of [:the carrier of OpenLatt R^1,
+    the carrier of OpenLatt R^1:] such that
+F2: s1 = sC and
+F3: s1 is_BiClosed_wrt OpenLatt R^1, OpenLatt R^1 and
+    sC c= [:the carrier of OpenLatt R^1,
+    the carrier of OpenLatt R^1:] by FRMCOP04:3;
+F4: for x being Element of OpenLatt R^1 st x in X holds
+      for A, B being Element of OpenLatt R^1
+      st (for s, u being Real st s in A & u in B holds s + u in x)
+      holds [A,B] in s1
+    proof
+      let x be Element of OpenLatt R^1;
+      assume G1: x in X;
+      let A, B be Element of OpenLatt R^1;
+      assume G2: for s, u being Real st s in A & u in B holds s + u in x;
+G3:   [A,B] in t.x by G2,At;
+G4a:  x in the carrier of OpenLatt R^1;
+G4:   x in dom t by G4a,Ad;
+G5:   t.x in t.:X by G1,G4,FUNCT_1:def 6;
+      reconsider tx = t.x as Element of C;
+G6:   tx [= sC by F1,G5;
+G7:   tx c= sC by G6,FRMMOOR1:4;
+      thus [A,B] in s1 by G3,G7,F2;
+    end;
+    ta c= sC
+    proof
+      let z be object;
+      assume H1: z in ta;
+      consider A, B being Element of OpenLatt R^1 such that
+H2:   z = [A,B] by H1,FRMADD01:2;
+H3:   [A,B] in t.a by H1,H2;
+H4:   for s, u being Real st s in A & u in B holds s + u in a
+        by H3,At;
+H5:   for s, u being Real st s in A & u in B holds
+        ex x being Element of OpenLatt R^1 st x in X & s + u in x
+      proof
+        let s, u be Real;
+        assume that
+I1:     s in A and
+I2:     u in B;
+I3:     s + u in a by H4,I1,I2;
+I4:     for c being object st c in a holds
+          ex x being Element of OpenLatt R^1 st x in X & c in x
+          by C2,FRMADD01:1;
+        thus ex x being Element of OpenLatt R^1 st x in X & s + u in x
+          by I3,I4;
+      end;
+      [A,B] in s1 by F3,F4,H5,Th2;
+      hence z in sC by H2,F2;
+    end;
+    hence (t.a) [= sC by FRMMOOR1:4;
+  end;
+P2: for a, b being Element of OpenLatt R^1 holds
+      t.(a "/\" b) = (t.a) "/\" (t.b) by At,FRMADD01:5;
+P3: for a being Element of OpenLatt R^1
+    st (for r being Element of OpenLatt R^1 holds r [= a)
+    holds for sC being Element of C holds sC [= (t.a)
+    by At,FRMADD01:6;
+  take t;
+  thus t is_SupInf_preserving by P1,P2,P3,FRMFRM01:def 2;
+  thus for V, A, B being Element of OpenLatt R^1 holds
+      [A,B] in t.V iff
+        for s, u being Real st s in A & u in B holds s + u in V by At;
+end;

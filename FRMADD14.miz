@@ -1,0 +1,458 @@
+::  FRMADD14 - Additive inverse: for f sup-preserving there is n with
+::  FPlus(L,f,n) = z, where z is the zero homomorphism.
+::  Part of the pointfree ring project.
+::
+::  Imports FRMADD02, FRMADD03, FRMADD06, FRMADD12 (FRMADD13 only in the
+::  statement as hypotheses on N).
+
+environ
+
+ vocabularies NUMBERS, REAL_1, XBOOLE_0, PRE_TOPC, SETFAM_1, STRUCT_0,
+      TARSKI, SUBSET_1, RCOMP_1, RELAT_1, CONNSP_2, TOPS_1, FUNCT_1,
+      ORDINAL2, METRIC_1, CARD_1, XXREAL_0, ARYTM_3, REALSET1, ZFMISC_1,
+      XXREAL_1, COMPLEX1, ARYTM_1, PCOMPS_1, FINSET_1, BORSUK_1, TOPMETR,
+      MEMBERED, FUNCT_7, LATTICES, BINOP_1, EQREL_1, PBOOLE, FILTER_1,
+      ORDERS_1, RELAT_2, ORDERS_2, REWRITE1, FILTER_0, XBOOLEAN, LATTICE3,
+      FUNCOP_1, CARD_5, PARTFUN1, FUNCT_2, FRMMOOR1, FRMFRM01, FRMCOP01,
+      FRMOPEN1, FRMADD06;
+ notations TARSKI, XBOOLE_0, ZFMISC_1, SUBSET_1, SETFAM_1, ORDINAL1,
+      NUMBERS, MEMBERED, XCMPLX_0, XREAL_0, REAL_1, NAT_1, DOMAIN_1,
+      RELAT_1, REALSET1, FUNCT_1, PARTFUN1, RELSET_1, XXREAL_0, FUNCT_2,
+      FINSET_1, BINOP_1, STRUCT_0, METRIC_1, PRE_TOPC, TOPS_1, TOPS_2,
+      COMPTS_1, PCOMPS_1, CONNSP_2, RCOMP_1, BORSUK_1, COMPLEX1, TOPMETR,
+      LATTICES, FILTER_0, LATTICE2, FILTER_1, RELAT_2, ORDERS_1, ORDERS_2,
+      LATTICE3, FRMMOOR1, FRMFRM01, FRMCOP01, FRMOPEN1, FRMADD06;
+ constructors SETFAM_1, REAL_1, COMPLEX1, RCOMP_1, REALSET1, TOPS_1,
+      TOPS_2, COMPTS_1, BORSUK_1, FINSET_1, MEMBERED, XXREAL_2, PCOMPS_1,
+      BINOP_1, BINOP_2, VALUED_0, TOPMETR, TARSKI, XBOOLE_0, ZFMISC_1,
+      SUBSET_1, RELAT_1, FUNCT_1, DOMAIN_1, ORDERS_2, LATTICE2, FILTER_1,
+      RELSET_1, FILTER_0, PARTFUN1, FUNCT_2, STRUCT_0, LATTICES, PRE_TOPC,
+      LATTICE3, FRMMOOR1, FRMFRM01, FRMCOP01, FRMOPEN1, FRMADD06;
+ registrations XBOOLE_0, SUBSET_1, RELSET_1, XREAL_0, MEMBERED, REALSET1,
+      STRUCT_0, PRE_TOPC, TOPS_1, METRIC_1, METRIC_3, PCOMPS_1, XXREAL_2,
+      BORSUK_1, BINOP_2, VALUED_0, TOPMETR, RELAT_1, FUNCT_1, PARTFUN1,
+      FUNCT_2, LATTICES, ORDERS_2, LATTICE2, RELAT_2, LATTICE3, FRMMOOR1,
+      FRMCOP01, FRMOPEN1;
+ requirements NUMERALS, REAL, BOOLE, SUBSET, ARITHM;
+ definitions PRE_TOPC, TARSKI, TOPS_2, MEMBERED, XBOOLE_0, LATTICES,
+      RELAT_1, RELAT_2, ORDERS_2, STRUCT_0, LATTICE3, FUNCT_1, FUNCT_2,
+      ZFMISC_1, SETFAM_1, PCOMPS_1, FRMMOOR1, FRMFRM01, FRMCOP01,
+      FRMOPEN1, FRMADD06;
+ equalities STRUCT_0, BINOP_1, REALSET1, PCOMPS_1, METRIC_1, TOPMETR,
+      LATTICES;
+ expansions PRE_TOPC, TARSKI, TOPS_2, XBOOLE_0, LATTICES, RELAT_2,
+      ORDERS_2, LATTICE3;
+ theorems PRE_TOPC, TARSKI, TOPS_2, ZFMISC_1, XBOOLE_0, XBOOLE_1, FUNCT_1,
+      FUNCT_2, RELAT_1, LATTICES, TOPMETR, SETFAM_1, BINOP_1, XREAL_0,
+      ABSVALUE, XREAL_1, XXREAL_0, XCMPLX_1, COMPLEX1, PCOMPS_1, METRIC_1,
+      FRMMOOR1, FRMFRM01, FRMCOP01, FRMOPEN1, LATTICE3, XXREAL_1,
+      FRMCOP04, FRMADD02, FRMADD03, FRMADD05, FRMADD06, FRMADD12;
+ schemes FUNCT_2, BINOP_1;
+
+begin
+
+theorem Th1:
+  for x, a, b, e, rho being Real
+  st |.x - a.| < e & |.(-x) - b.| < e & e + e <= rho
+  holds |.0 - (a + b).| < rho
+proof
+  let x, a, b, e, rho be Real;
+  assume that
+A1: |.x - a.| < e and
+A2: |.(-x) - b.| < e and
+A3: e + e <= rho;
+P1: 0 - (a + b) = (x - a) + ((-x) - b);
+P2: |.(x - a) + ((-x) - b).| <= |.x - a.| + |.(-x) - b.| by COMPLEX1:56;
+P3: |.0 - (a + b).| <= |.x - a.| + |.(-x) - b.| by P1,P2;
+P4: |.(-x) - b.| <= e by A2,FRMADD12:1;
+R1: |.(-x) - b.| <= |.(-x) - b.|;
+P5: |.x - a.| + |.(-x) - b.| < e + |.(-x) - b.| by A1,R1,XREAL_1:8;
+R2: e <= e;
+P6: e + |.(-x) - b.| <= e + e by R2,P4,FRMADD02:3;
+P8: |.0 - (a + b).| < e + |.(-x) - b.| by P3,P5,FRMADD02:1;
+P9: e + |.(-x) - b.| <= rho by P6,A3,XXREAL_0:2;
+  thus |.0 - (a + b).| < rho by P8,P9,FRMADD02:2;
+end;
+
+theorem Th2:
+  for U being Element of OpenLatt R^1, w being object st w in U
+  holds w in the carrier of R^1
+proof
+  let U be Element of OpenLatt R^1, w be object;
+  assume A1: w in U;
+  consider cr being Real such that
+A2: cr = w by A1,FRMADD03:5;
+A3: cr in REAL by XREAL_0:def 1;
+A4: the carrier of R^1 = REAL by TOPMETR:17;
+  thus w in the carrier of R^1 by A2,A3,A4;
+end;
+
+theorem Th3:
+  for L being complete Lattice,
+      f being Function of the carrier of OpenLatt R^1, the carrier of L,
+      N being Function of the carrier of OpenLatt R^1,
+        the carrier of OpenLatt R^1
+  st f is_SupInf_preserving & N is_SupInf_preserving
+  ex n being Function of the carrier of OpenLatt R^1, the carrier of L st
+    n is_SupInf_preserving &
+    for V being Element of OpenLatt R^1 holds n.V = f.(N.V)
+proof
+  let L be complete Lattice,
+      f be Function of the carrier of OpenLatt R^1, the carrier of L,
+      N be Function of the carrier of OpenLatt R^1,
+        the carrier of OpenLatt R^1;
+  assume A0: f is_SupInf_preserving & N is_SupInf_preserving;
+  defpred P[object,object] means
+    ex V being Element of OpenLatt R^1 st V = $1 & $2 = f.(N.V);
+A1: for a0 being object st a0 in the carrier of OpenLatt R^1
+      ex w being object st w in the carrier of L & P[a0,w]
+  proof
+    let a0 be object;
+    assume a0 in the carrier of OpenLatt R^1;
+    then reconsider V = a0 as Element of OpenLatt R^1;
+    take f.(N.V);
+    thus f.(N.V) in the carrier of L;
+    thus P[a0,f.(N.V)]
+    proof
+      take V;
+      thus V = a0;
+      thus f.(N.V) = f.(N.V);
+    end;
+  end;
+  consider n being Function of the carrier of OpenLatt R^1,
+    the carrier of L such that
+A2: for a0 being object st a0 in the carrier of OpenLatt R^1
+      holds P[a0,n.a0] from FUNCT_2:sch 1(A1);
+A3: for V being Element of OpenLatt R^1 holds n.V = f.(N.V)
+  proof
+    let V be Element of OpenLatt R^1;
+    V in the carrier of OpenLatt R^1;
+    then P[V,n.V] by A2;
+    then consider V9 being Element of OpenLatt R^1 such that
+B1: V9 = V and
+B2: n.V = f.(N.V9);
+    thus n.V = f.(N.V) by B1,B2;
+  end;
+  take n;
+  thus n is_SupInf_preserving by A0,A3,FRMFRM01:2;
+  thus for V being Element of OpenLatt R^1 holds n.V = f.(N.V) by A3;
+end;
+
+theorem Th4:
+  for L being complete Lattice,
+      f, z, n being Function of the carrier of OpenLatt R^1,
+        the carrier of L,
+      N being Function of the carrier of OpenLatt R^1,
+        the carrier of OpenLatt R^1
+  st L is frame & f is_SupInf_preserving & n is_SupInf_preserving &
+     (for V being Element of OpenLatt R^1 holds
+       (0 in V implies for r being Element of L holds r [= z.V) &
+       (not 0 in V implies for r being Element of L holds z.V [= r)) &
+     (for V being Element of OpenLatt R^1, y being Real holds
+        y in N.V iff -y in V) &
+     (for V being Element of OpenLatt R^1 holds n.V = f.(N.V))
+  holds FPlus(L,f,n) = z
+proof
+  let L be complete Lattice,
+      f, z, n be Function of the carrier of OpenLatt R^1,
+        the carrier of L,
+      N be Function of the carrier of OpenLatt R^1,
+        the carrier of OpenLatt R^1;
+  assume that
+A1: L is frame & f is_SupInf_preserving & n is_SupInf_preserving and
+A2: for V being Element of OpenLatt R^1 holds
+      (0 in V implies for r being Element of L holds r [= z.V) &
+      (not 0 in V implies for r being Element of L holds z.V [= r) and
+A3: for V being Element of OpenLatt R^1, y being Real holds
+      y in N.V iff -y in V and
+A4: for V being Element of OpenLatt R^1 holds n.V = f.(N.V);
+A1a: f is_SupInf_preserving by A1;
+  set F = FPlus(L,f,n);
+A5: for V being Element of OpenLatt R^1 holds
+      (for A, B being Element of OpenLatt R^1
+       st (for a, b being Real st a in A & b in B holds a + b in V)
+       holds f.A "/\" n.B [= F.V) &
+      (for r being Element of L
+       st (for A, B being Element of OpenLatt R^1
+           st (for a, b being Real st a in A & b in B holds a + b in V)
+           holds f.A "/\" n.B [= r)
+       holds F.V [= r) by A1,FRMADD06:1;
+A6a: for a, b being Element of OpenLatt R^1 holds
+       f.(a "/\" b) = (f.a) "/\" (f.b) by A1a,FRMFRM01:def 2;
+A6: for B, V being Element of OpenLatt R^1 st B [= V holds f.B [= f.V
+  proof
+    let B, V be Element of OpenLatt R^1;
+    assume B1: B [= V;
+B2: B "/\" V = B by B1,LATTICES:4;
+B3: f.(B "/\" V) = (f.B) "/\" (f.V) by A6a;
+B4: (f.B) "/\" (f.V) = f.B by B2,B3;
+    thus f.B [= f.V by B4,LATTICES:4;
+  end;
+A7: for X being Subset of OpenLatt R^1, a being Element of OpenLatt R^1
+    st X is_less_than a &
+       (for r2 being Element of OpenLatt R^1 st X is_less_than r2
+        holds a [= r2)
+    holds (f.:X) is_less_than (f.a) &
+      (for s being Element of L st (f.:X) is_less_than s holds (f.a) [= s)
+      by A1a,FRMFRM01:def 2;
+A8: for a being Element of OpenLatt R^1
+    st (for r being Element of OpenLatt R^1 holds r [= a)
+    holds for s being Element of L holds s [= (f.a)
+      by A1a,FRMFRM01:def 2;
+A9: for V being Element of OpenLatt R^1
+    st 0 in V holds for r being Element of L holds r [= F.V
+  proof
+    let V be Element of OpenLatt R^1;
+    assume C0: 0 in V;
+    consider rho being Real such that
+C1: rho > 0 and
+C2: for t being Real st |.0 - t.| < rho holds t in V by C0,FRMADD02:8;
+    consider e being Real such that
+C3: e > 0 and
+C4: e + e + e + e < rho by C1,FRMADD02:4;
+C5: e + e <= rho by C3,C4,FRMADD12:3;
+D1: the carrier of OpenLatt R^1 = the topology of R^1 by FRMOPEN1:def 1;
+D2: the carrier of R^1 in the topology of R^1 by PRE_TOPC:def 1;
+    reconsider tT = the carrier of R^1 as Element of OpenLatt R^1
+      by D1,D2;
+    set X0 = {A where A is Element of OpenLatt R^1 :
+      ex x being Real st for t being Real holds t in A iff |.x - t.| < e};
+D3: X0 c= the carrier of OpenLatt R^1
+    proof
+      let q be object;
+      assume q in X0;
+      then consider A being Element of OpenLatt R^1 such that
+E1:   q = A and
+      ex x being Real st for t being Real holds t in A iff |.x - t.| < e;
+      thus q in the carrier of OpenLatt R^1 by E1;
+    end;
+    reconsider X = X0 as Subset of OpenLatt R^1 by D3;
+K1: X is_less_than tT
+    proof
+      let q be Element of OpenLatt R^1;
+      assume q in X;
+      then consider A being Element of OpenLatt R^1 such that
+E1:   q = A and
+      ex x being Real st for t being Real holds t in A iff |.x - t.| < e;
+E2:   for w being object st w in q holds w in tT by E1,Th2;
+E3:   q c= tT by E2,TARSKI:def 3;
+      thus q [= tT by E3,FRMOPEN1:4;
+    end;
+K2: for r1 being Element of OpenLatt R^1 st X is_less_than r1
+    holds tT [= r1
+    proof
+      let r1 be Element of OpenLatt R^1;
+      assume E0: X is_less_than r1;
+E1:   for w being object st w in tT holds w in r1
+      proof
+        let w be object;
+        assume F1: w in tT;
+        consider cr being Real such that
+F2:     cr = w by F1,FRMADD03:5;
+        consider IA being Element of OpenLatt R^1 such that
+F3:     for t being Real holds t in IA iff |.cr - t.| < e
+          by C3,FRMADD02:7;
+F4:     cr - cr = 0;
+F5:     |.cr - cr.| = 0 by F4,ABSVALUE:2;
+F6:     |.cr - cr.| < e by F5,C3;
+F7:     cr in IA by F6,F3;
+F8:     ex x being Real st for t being Real holds t in IA iff
+          |.x - t.| < e by F3;
+F9:     IA in X by F8;
+F10:    IA [= r1 by F9,E0;
+F11:    IA c= r1 by F10,FRMOPEN1:4;
+        cr in r1 by F7,F11;
+        hence w in r1 by F2;
+      end;
+E2:   tT c= r1 by E1,TARSKI:def 3;
+      thus tT [= r1 by E2,FRMOPEN1:4;
+    end;
+K3: for r being Element of OpenLatt R^1 holds r [= tT
+    proof
+      let r be Element of OpenLatt R^1;
+E1:   for w being object st w in r holds w in tT by Th2;
+E2:   r c= tT by E1,TARSKI:def 3;
+      thus r [= tT by E2,FRMOPEN1:4;
+    end;
+K4: (f.:X) is_less_than F.V
+    proof
+      let q be Element of L;
+      assume q in f.:X;
+      then consider xx being object such that
+G1:   xx in dom f and
+G2:   xx in X and
+G3:   q = f.xx by FUNCT_1:def 6;
+      consider A being Element of OpenLatt R^1 such that
+G4:   xx = A and
+G5:   ex x being Real st for t being Real holds t in A iff |.x - t.| < e
+        by G2;
+      consider x0 being Real such that
+G6:   for t being Real holds t in A iff |.x0 - t.| < e by G5;
+      consider IB being Element of OpenLatt R^1 such that
+G7:   for t being Real holds t in IB iff |.(-x0) - t.| < e
+        by C3,FRMADD02:7;
+G8:   for w being object st w in A holds w in N.IB
+      proof
+        let w be object;
+        assume H1: w in A;
+        consider cr being Real such that
+H2:     cr = w by H1,FRMADD03:5;
+H3:     |.x0 - cr.| < e by H1,H2,G6;
+H4:     |.cr - x0.| = |.x0 - cr.| by COMPLEX1:60;
+H5:     (-x0) - (-cr) = cr - x0;
+H6:     |.(-x0) - (-cr).| < e by H3,H4,H5;
+H7:     -cr in IB by H6,G7;
+        thus w in N.IB by H2,H7,A3;
+      end;
+G9:   A c= N.IB by G8,TARSKI:def 3;
+G10:  A [= N.IB by G9,FRMOPEN1:4;
+G11:  f.A [= f.(N.IB) by G10,A6;
+G12:  n.IB = f.(N.IB) by A4;
+G13:  f.A "/\" n.IB = f.A by G11,G12,LATTICES:4;
+G14:  for a, b being Real st a in A & b in IB holds a + b in V
+      proof
+        let a, b be Real;
+        assume H1: a in A & b in IB;
+H2:     |.x0 - a.| < e by H1,G6;
+H3:     |.(-x0) - b.| < e by H1,G7;
+H4:     |.0 - (a + b).| < rho by H2,H3,C5,Th1;
+        thus a + b in V by H4,C2;
+      end;
+G15:  f.A "/\" n.IB [= F.V by G14,A5;
+G16:  f.A [= F.V by G13,G15;
+      thus q [= F.V by G3,G4,G16;
+    end;
+K5: for r2 being Element of OpenLatt R^1 st X is_less_than r2
+    holds tT [= r2 by K2;
+K6: (f.:X) is_less_than (f.tT) &
+      (for s being Element of L st (f.:X) is_less_than s
+       holds (f.tT) [= s) by A7,K1,K5;
+K7: f.tT [= F.V by K4,K6;
+    let r be Element of L;
+K8: r [= f.tT by A8,K3;
+    thus r [= F.V by K8,K7,LATTICES:7;
+  end;
+A10: for V being Element of OpenLatt R^1
+    st not 0 in V holds for r being Element of L holds F.V [= r
+  proof
+    let V be Element of OpenLatt R^1;
+    assume C0: not 0 in V;
+    let r be Element of L;
+C1: for A, B being Element of OpenLatt R^1
+    st (for a, b being Real st a in A & b in B holds a + b in V)
+    holds f.A "/\" n.B [= r
+    proof
+      let A, B be Element of OpenLatt R^1;
+      assume D1: for a, b being Real st a in A & b in B holds a + b in V;
+      set E = A "/\" N.B;
+D2:   E = A /\ N.B by FRMOPEN1:3;
+D3:   for w being object holds not w in E
+      proof
+        let w be object;
+        assume E1: w in E;
+        then E2: w in A /\ N.B by D2;
+        E3: w in A & w in N.B by E2,XBOOLE_0:def 4;
+        consider cr being Real such that
+E4:     cr = w by E3,FRMADD03:5;
+E5:     cr in A by E3,E4;
+E6:     -cr in B by E3,E4,A3;
+E7:     cr + (-cr) in V by D1,E5,E6;
+E8:     cr + (-cr) = 0;
+        thus contradiction by C0,E7,E8;
+      end;
+D4:   f.E = f.A "/\" f.(N.B) by A6a;
+D5:   f.A "/\" n.B = f.E by D4,A4;
+D6:   ({} OpenLatt R^1) is_less_than E
+      proof
+        let q be Element of OpenLatt R^1;
+        assume q in {} OpenLatt R^1;
+        hence q [= E;
+      end;
+D7:   for r2 being Element of OpenLatt R^1
+      st ({} OpenLatt R^1) is_less_than r2 holds E [= r2
+      proof
+        let r2 be Element of OpenLatt R^1;
+        assume ({} OpenLatt R^1) is_less_than r2;
+E1:     for w being object st w in E holds w in r2 by D3;
+E2:     E c= r2 by E1,TARSKI:def 3;
+        thus E [= r2 by E2,FRMOPEN1:4;
+      end;
+D8:   (f.:({} OpenLatt R^1)) is_less_than (f.E) &
+        (for s being Element of L
+         st (f.:({} OpenLatt R^1)) is_less_than s holds (f.E) [= s)
+        by A7,D6,D7;
+D9:   (f.:({} OpenLatt R^1)) is_less_than r
+      proof
+        let q be Element of L;
+        assume q in f.:({} OpenLatt R^1);
+        then consider x being object such that
+E1:     x in dom f and
+E2:     x in {} OpenLatt R^1 and
+        q = f.x by FUNCT_1:def 6;
+        thus q [= r by E2;
+      end;
+      f.E [= r by D8,D9;
+      hence f.A "/\" n.B [= r by D5;
+    end;
+    thus F.V [= r by C1,A5;
+  end;
+A11: dom F = the carrier of OpenLatt R^1 by FUNCT_2:def 1;
+A12: dom z = the carrier of OpenLatt R^1 by FUNCT_2:def 1;
+  for x being object st x in dom F holds F.x = z.x
+  proof
+    let x be object;
+    assume x in dom F;
+    then reconsider V = x as Element of OpenLatt R^1 by A11;
+    per cases;
+    suppose B1: 0 in V;
+B2:   for r being Element of L holds r [= z.V by B1,A2;
+B3:   for r being Element of L holds r [= F.V by B1,A9;
+B4:   F.V [= z.V by B2;
+B5:   z.V [= F.V by B3;
+      thus F.x = z.x by B4,B5,LATTICES:8;
+    end;
+    suppose B1: not 0 in V;
+B2:   for r being Element of L holds z.V [= r by B1,A2;
+B3:   for r being Element of L holds F.V [= r by B1,A10;
+B4:   F.V [= z.V by B3;
+B5:   z.V [= F.V by B2;
+      thus F.x = z.x by B4,B5,LATTICES:8;
+    end;
+  end;
+  hence F = z by A11,A12,FUNCT_1:2;
+end;
+
+theorem Th5:
+  for L being complete Lattice,
+      f, z being Function of the carrier of OpenLatt R^1, the carrier of L,
+      N being Function of the carrier of OpenLatt R^1,
+        the carrier of OpenLatt R^1
+  st L is frame & f is_SupInf_preserving & N is_SupInf_preserving &
+     (for V being Element of OpenLatt R^1 holds
+       (0 in V implies for r being Element of L holds r [= z.V) &
+       (not 0 in V implies for r being Element of L holds z.V [= r)) &
+     (for V being Element of OpenLatt R^1, y being Real holds
+        y in N.V iff -y in V)
+  ex n being Function of the carrier of OpenLatt R^1, the carrier of L st
+    n is_SupInf_preserving & FPlus(L,f,n) = z
+proof
+  let L be complete Lattice,
+      f, z be Function of the carrier of OpenLatt R^1, the carrier of L,
+      N be Function of the carrier of OpenLatt R^1,
+        the carrier of OpenLatt R^1;
+  assume that
+A1: L is frame & f is_SupInf_preserving & N is_SupInf_preserving and
+A2: for V being Element of OpenLatt R^1 holds
+      (0 in V implies for r being Element of L holds r [= z.V) &
+      (not 0 in V implies for r being Element of L holds z.V [= r) and
+A3: for V being Element of OpenLatt R^1, y being Real holds
+      y in N.V iff -y in V;
+  consider n being Function of the carrier of OpenLatt R^1,
+    the carrier of L such that
+A4: n is_SupInf_preserving and
+A5: for V being Element of OpenLatt R^1 holds n.V = f.(N.V)
+    by A1,Th3;
+  take n;
+  thus n is_SupInf_preserving by A4;
+  thus FPlus(L,f,n) = z by A1,A2,A3,A4,A5,Th4;
+end;
